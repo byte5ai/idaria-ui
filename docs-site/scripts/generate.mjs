@@ -32,7 +32,9 @@ const BASE = process.env.DOCS_BASE ?? '/idaria-ui/';
 // NOTE: hand-maintained — append a new entry on every visual-spec version bump
 // and pin the previous "latest" to its last commit at that version.
 const VERSIONS = [
-  { id: 'v0.6', dir: 'latest', alias: 'v0.6', label: 'v0.6 (latest)', commit: null,
+  { id: 'v0.6.1', dir: 'latest', alias: 'v0.6.1', label: 'v0.6.1 (latest)', commit: null,
+    title: 'Accent contrast amendment' },
+  { id: 'v0.6', dir: 'v0.6', label: 'v0.6', commit: '78f438e',
     title: 'Iconography — three-source model' },
   { id: 'v0.5', dir: 'v0.5', label: 'v0.5', commit: '2c1f83e',
     title: 'Lumens & scene visual treatment' },
@@ -210,8 +212,9 @@ const escapePipes = (s) => s.replace(/\|/g, '\\|');
 
 /* ─────────────────────────────────────────────────────────────────────────
  * Lume theme tokens — parsed from the spec's §2 so the site is always styled
- * from the CURRENT spec. Each lookup falls back to a baked v0.4 default, so a
- * format change in one row degrades to the default instead of breaking the build.
+ * from the CURRENT spec. Each lookup falls back to a baked default (v0.4; Lagoon
+ * light accent v0.6.1), so a format change in one row degrades to the default
+ * instead of breaking the build.
  * ───────────────────────────────────────────────────────────────────────── */
 
 // Baked v0.4 defaults (also the fallback if a row can't be parsed).
@@ -224,8 +227,8 @@ const TOKEN_DEFAULTS = {
     'text-1': '#1B1D24', 'text-2': '#5B5F6B', 'text-3': '#8D9099',
     'border-subtle-top': 'rgba(20,24,36,0.05)', 'border-subtle-btm': 'rgba(20,24,36,0.09)',
     'border-default-top': 'rgba(20,24,36,0.08)', 'border-default-btm': 'rgba(20,24,36,0.14)',
-    accent: '#1F8FA3', 'accent-hover': '#197D90', 'accent-active': '#146B7C',
-    'accent-subtle': 'rgba(31,143,163,0.12)', 'accent-glow': 'rgba(60,175,195,0.32)',
+    accent: '#1B8092', 'accent-hover': '#006F81', 'accent-active': '#005E6E',
+    'accent-subtle': 'rgba(27,128,146,0.12)', 'accent-glow': 'rgba(60,175,195,0.32)',
     'accent-glow-strong': 'rgba(60,175,195,0.48)', 'accent-glow-core': 'rgba(180,238,248,0.60)',
   },
   dark: {

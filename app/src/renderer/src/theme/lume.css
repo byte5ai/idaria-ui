@@ -129,11 +129,12 @@
     --lume-text-tertiary: #8d9099;
     --lume-text-disabled: #bfc1c6;
     --lume-text-inverse: #fcfcfd;
-    /* Lagoon — light */
-    --lume-accent: #1f8fa3;
-    --lume-accent-hover: #197d90;
-    --lume-accent-active: #146b7c;
-    --lume-accent-subtle: rgba(31, 143, 163, 0.12);
+    /* Lagoon — light. Accent ramp darkened in spec v0.6.1 so text.inverse on
+       accent meets the §8 4.5:1 floor (npm run check:contrast). */
+    --lume-accent: #1b8092;
+    --lume-accent-hover: #006f81;
+    --lume-accent-active: #005e6e;
+    --lume-accent-subtle: rgba(27, 128, 146, 0.12);
     --lume-accent-glow: rgba(60, 175, 195, 0.32);
     --lume-accent-glow-strong: rgba(60, 175, 195, 0.48);
     --lume-accent-glow-core: rgba(180, 238, 248, 0.6);
@@ -168,13 +169,14 @@
     --lume-accent-glow-strong: rgba(15, 122, 184, 0.36);
     --lume-accent-glow-core: rgba(165, 215, 240, 0.55);
   }
+  /* Atelier light ramp darkened in spec v0.6.1 for the §8 text.inverse floor */
   :root[data-palette='atelier'] {
-    --lume-accent: #b36b2e;
-    --lume-accent-hover: #9f5c26;
-    --lume-accent-active: #8a4e1f;
-    --lume-accent-subtle: rgba(179, 107, 46, 0.1);
-    --lume-accent-glow: rgba(179, 107, 46, 0.24);
-    --lume-accent-glow-strong: rgba(179, 107, 46, 0.38);
+    --lume-accent: #ab6325;
+    --lume-accent-hover: #97541c;
+    --lume-accent-active: #824717;
+    --lume-accent-subtle: rgba(171, 99, 37, 0.1);
+    --lume-accent-glow: rgba(171, 99, 37, 0.24);
+    --lume-accent-glow-strong: rgba(171, 99, 37, 0.38);
     --lume-accent-glow-core: rgba(245, 215, 175, 0.55);
   }
 }
