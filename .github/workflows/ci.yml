@@ -1,4 +1,4 @@
-# CI — typecheck, tests and a renderer build for every PR (and main).
+# CI — lint, typecheck, tests and a renderer build for every PR (and main).
 #
 # Protocol contract note: schemas + fixtures are NOT committed (no-drift
 # policy — they sync from the idaria monorepo's @idaria/canvas-core). When
@@ -43,6 +43,7 @@ jobs:
           cache-dependency-path: app/package-lock.json
 
       - run: npm ci
+      - run: npm run lint
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
