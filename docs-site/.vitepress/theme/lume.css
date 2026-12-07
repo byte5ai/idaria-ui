@@ -198,8 +198,8 @@ details.lume-example[open] > summary { border-bottom: 1px solid var(--lume-borde
 .lume-sw--sunken i { background: linear-gradient(180deg, var(--lume-bg-sunken-top), var(--lume-bg-sunken-btm)); }
 /* Palette accents (spec §2.5 light-mode base hues) */
 .lume-sw--petrol i { background: #0F7AB8; }
-.lume-sw--atelier i { background: #B36B2E; }
-.lume-sw--lagoon i { background: #1F8FA3; }
+.lume-sw--atelier i { background: #AB6325; }
+.lume-sw--lagoon i { background: #1B8092; }
 
 .lume-ex-btn {
   appearance: none; border: 0; cursor: pointer;

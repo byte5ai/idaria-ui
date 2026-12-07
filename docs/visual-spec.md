@@ -5,6 +5,16 @@
 > Geist (structural) · Source Serif 4 (prose) · Geist Mono (data/code).
 > Codex-review-ready in the CONCEPT.md cadence.
 
+Version 0.6.1 — **Accent contrast amendment (§2.5.2, §2.5.3, §8).** The
+light-mode `accent` ramps of Atelier and Lagoon are darkened so `text.inverse`
+on `accent` meets the §8 floor of 4.5:1 (it measured 4.05 and 3.71). Hue and
+chroma of the shipped sRGB values are kept; only lightness drops (Atelier
+ΔL −0.026, Lagoon ΔL −0.046), and `accent.hover` / `accent.active` move by the
+same step so the state ramp keeps its spacing. The floor itself is unchanged.
+Petrol and every dark-mode value are untouched. §8 now names the mechanical
+check (`npm run check:contrast` in `app/`, plus a unit test) that computes the
+floors from the renderer tokens.
+
 Version 0.6 — **Iconography (§2.12) — three-source model.** Icons gain a
 generative-layer vocabulary: `app:` (curated Lucide subset, immutable) · `lib:`
 (user library) · `gen:` (generated, deferred). The three-custom-icon cap is
@@ -186,6 +196,14 @@ OKLCH is the source of truth. The token-build step generates sRGB hex for
 legacy renderers; the conversion is mechanical and lives in the build
 pipeline, not in product code.
 
+**Exception (v0.6.1).** The accent rows amended in v0.6.1 (§2.5.2 and
+§2.5.3, light mode) are defined by their sRGB value, which is what the
+renderer ships and what the §8 check measures; their OKLCH column is
+measured from that value. The other accent rows still carry nominal OKLCH
+coordinates that drift from their sRGB value (e.g. Petrol light `#0F7AB8`
+measures `0.556 0.129 243` against the stated `0.55 0.16 235`). Until those
+rows are reconciled, the sRGB column is the one renderers implement.
+
 ### 2.2 Surface tokens
 
 #### Light mode
@@ -331,16 +349,16 @@ the work. Strongest narrative fit with "agent materialises UI" (workshop
 metaphor). Separated from semantic states by L+C distance even though hue
 neighbours error (25°) and warning (80°).
 
-**Light mode** — OKLCH 0.57 0.13 50 base · sRGB `#B36B2E`
+**Light mode** — OKLCH 0.571 0.119 57 base · sRGB `#AB6325` *(v0.6.1, see note)*
 
 | Sub-token | OKLCH | sRGB / rgba |
 |---|---|---|
-| `accent` | `0.57 0.13 50` | `#B36B2E` |
-| `accent.hover` | `0.52 0.13 50` | `#9F5C26` |
-| `accent.active` | `0.47 0.13 50` | `#8A4E1F` |
-| `accent.subtle` | — | `rgba(179, 107, 46, 0.10)` |
-| `accent.glow` | — | `rgba(179, 107, 46, 0.24)` |
-| `accent.glow-strong` | — | `rgba(179, 107, 46, 0.38)` |
+| `accent` | `0.571 0.119 57` | `#AB6325` |
+| `accent.hover` | `0.515 0.111 56` | `#97541C` |
+| `accent.active` | `0.461 0.100 55` | `#824717` |
+| `accent.subtle` | — | `rgba(171, 99, 37, 0.10)` |
+| `accent.glow` | — | `rgba(171, 99, 37, 0.24)` |
+| `accent.glow-strong` | — | `rgba(171, 99, 37, 0.38)` |
 | `accent.glow-core` | — | `rgba(245, 215, 175, 0.55)` |
 
 **Dark mode** — OKLCH 0.76 0.12 60 base · sRGB `#E0A26B`
@@ -363,14 +381,14 @@ cyan-white that reads as emitted light, not as accent-tinted shadow. Refined
 from an earlier "Botanical" draft (hue 195°, L 0.54) which under-played the
 light metaphor in light mode.
 
-**Light mode** — OKLCH 0.58 0.12 200 base · sRGB `#1F8FA3`
+**Light mode** — OKLCH 0.554 0.090 213 base · sRGB `#1B8092` *(v0.6.1, see note)*
 
 | Sub-token | OKLCH | sRGB / rgba |
 |---|---|---|
-| `accent` | `0.58 0.12 200` | `#1F8FA3` |
-| `accent.hover` | `0.53 0.12 200` | `#197D90` |
-| `accent.active` | `0.48 0.12 200` | `#146B7C` |
-| `accent.subtle` | — | `rgba(31, 143, 163, 0.12)` |
+| `accent` | `0.554 0.090 213` | `#1B8092` |
+| `accent.hover` | `0.498 0.088 214` | `#006F81` |
+| `accent.active` | `0.443 0.078 215` | `#005E6E` |
+| `accent.subtle` | — | `rgba(27, 128, 146, 0.12)` |
 | `accent.glow` | — | `rgba(60, 175, 195, 0.32)` |
 | `accent.glow-strong` | — | `rgba(60, 175, 195, 0.48)` |
 | `accent.glow-core` | — | `rgba(180, 238, 248, 0.60)` |
@@ -386,6 +404,31 @@ light metaphor in light mode.
 | `accent.glow` | — | `rgba(111, 200, 214, 0.32)` |
 | `accent.glow-strong` | — | `rgba(111, 200, 214, 0.48)` |
 | `accent.glow-core` | — | `rgba(210, 245, 250, 0.50)` |
+
+**Contrast amendment note (v0.6.1).** The light-mode ramps of Atelier and
+Lagoon were darkened to meet the §8 `text.inverse`-on-`accent` floor
+(before: `#B36B2E` 4.05:1, `#1F8FA3` 3.71:1; after: `#AB6325` 4.508:1,
+`#1B8092` 4.502:1 against `text.inverse` `#FCFCFD`; swatches in
+[`./accent-contrast-v0.6.1.svg`](./accent-contrast-v0.6.1.svg)). The
+margin is deliberately small (smallest change that passes); the §8 check
+fails any later token change that drops below the floor. The amended rows carry
+OKLCH values *measured* from the sRGB value, at three decimals: the change
+keeps the hue and chroma of the previously shipped sRGB colour and lowers
+only lightness (Lagoon's chroma drops by 0.008 where the darker teal leaves
+the sRGB gamut). Lagoon's `accent.glow` / `accent.glow-strong` use their own
+lighter tint and stay unchanged; Atelier's are derived from the base and
+follow it. All `accent.glow-core` values are unchanged. `accent.hover` and
+`accent.active` already passed; they move by the same lightness step only so
+that hover and pressed stay visibly distinct from the darker base.
+
+The hues named in the palette prose (Atelier 50°, Lagoon 200°) and in the
+§2.6 hue-separation table are nominal design hues. The shipped sRGB values
+measure 57° (Atelier) and 213° (Lagoon), before and after this amendment;
+v0.6.1 keeps the measured hue. Light-mode Lagoon now sits at L 0.554, close
+to the L 0.54 of the earlier Botanical draft this palette was lifted from;
+the "lit water" quality is carried by the unchanged cyan-white
+`accent.glow-core` and the glows, not by the fill's lightness — a
+trade-off accepted for the contrast floor.
 
 <details class="lume-example">
 <summary>Example — the three palettes</summary>
@@ -1579,11 +1622,21 @@ error-border + error-text). Focus opens on Cancel (deliberate friction).
 
 ## 8. Accessibility floor
 
-Unchanged from v0.1.
+Floors unchanged from v0.1; v0.6.1 amended the Atelier and Lagoon light
+accents to meet them (§2.5.3 note) and made the check mechanical.
 
 - Contrast ratios verified WCAG 2.2 AA at body-text size against canvas:
   text.primary ≥ 7.0:1, text.secondary ≥ 4.5:1, text.inverse on accent
   ≥ 4.5:1, accent on canvas ≥ 3.0:1 for non-text uses.
+- "Against canvas" means both stops of the `bg.canvas` gradient (§2.2).
+  "text.inverse on accent" covers every fill a label sits on: `accent`,
+  `accent.hover` and `accent.active` (the primary-button fill runs between
+  them, §4.2 `button`). Every palette in both modes must pass.
+- The floors are computed from the renderer tokens, not asserted by hand:
+  `npm run check:contrast` (in `app/`) prints the table for every palette ×
+  mode and fails on a missed floor; `test/node/contrastFloors.test.ts`
+  runs the same check in CI. A token change that misses a floor needs a
+  spec amendment (§10), not a renderer-side exception.
 - Focus rings: always 2px solid + glow halo, never colour-only.
 - Hit targets: 32×32 minimum (24×24 only in dense toolbars with
   keyboard-accessible parallel paths).
@@ -1599,8 +1652,10 @@ Lume-specific accessibility note: the `accent.glow-core` token at high
 alpha (≥0.50) approaches `bg.surface.raised` lightness. Renderers must
 verify that text *inside* a glow-core-affected region (e.g. focused
 input) still meets contrast against the resulting blended background,
-not against the unblended surface. The token-build step generates a
-blended-background reference per palette for this check.
+not against the unblended surface. `npm run check:contrast` reports the
+blended reference per palette (text.primary on `accent.glow-core` over
+`bg.surface.raised` at full coverage) as an informational row; see §11
+question 13 for the dark-mode result.
 
 ---
 
@@ -1730,11 +1785,39 @@ the three-palette adoption. Carry-over and new questions:
     rendering doesn't introduce repaint cost above 16ms on mid-range
     hardware.
 
+### Accessibility questions (added in v0.6.1)
+
+13. **Text on `accent.glow-core` in dark mode.** At full coverage over
+    `bg.surface.raised`, dark-mode `text.primary` on `accent.glow-core`
+    measures 2.73:1 (Lagoon), 3.37:1 (Petrol) and 3.23:1 (Atelier) — below
+    4.5:1. Light mode passes (≥ 13:1). The §4.2 list-selection and
+    highlighted-row recipes (and the §5.3 Spotlight focused item) put the
+    glow-core peak of a radial background inside the row, where row text
+    can sit. Options: a normative placement rule (glow-core only in
+    `box-shadow` and in donut rings, never under text), a lower dark-mode
+    glow-core alpha, or moving the radial peak off the text column.
+    Needs a design decision; not resolved by the v0.6.1 amendment.
+
+14. **`text.accent` at body size.** `text.accent` resolves to `accent`
+    (§2.3) and is used for links and accent-emphasised values. §8 floors
+    `accent` on canvas at 3.0:1 for non-text uses only; as body-size text
+    on the `bg.canvas` bottom stop, every light palette measures 4.35–4.40:1
+    (below 4.5:1), dark mode passes. Either §8 states that `text.accent` is
+    limited to large or bold text, or `text.accent` gets its own darker
+    light-mode value. `npm run check:contrast` reports it as an info row.
+
 ---
 
 ## 12. Changelog
 
-- **v0.4 (this document)** — Surface-nesting ladder & chrome budget.
+- **v0.6.1 (this document)** — Accent contrast amendment. Atelier and
+  Lagoon light-mode `accent` / `accent.hover` / `accent.active` (and the
+  base-derived rgba tints) darkened at constant hue so `text.inverse` on
+  accent meets 4.5:1 (§2.5.3 note). §8 states which backgrounds the floors
+  cover and names the mechanical check; §2.1 notes that the amended rows
+  are defined by their sRGB value. New §11 questions 13 (text on dark-mode
+  glow-core) and 14 (`text.accent` at body size).
+- **v0.4** — Surface-nesting ladder & chrome budget.
   New §2.13: nesting depth maps to surface tokens; the first container
   inside a pane is frameless (the pane is its surface); never two equal
   frames nested directly — renderer-enforced for every tree. New §2.14:

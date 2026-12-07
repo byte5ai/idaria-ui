@@ -29,7 +29,7 @@ export default defineConfig({
   lastUpdated: true,
   ignoreDeadLinks: true,
   head: [
-    ['meta', { name: 'theme-color', content: '#1F8FA3' }], // Lagoon accent (spec §2.5.3)
+    ['meta', { name: 'theme-color', content: '#1B8092' }], // Lagoon light accent (spec §2.5.3, v0.6.1)
     ['meta', { property: 'og:title', content: 'idaria UI — Lume Visual Spec' }],
     ['meta', { property: 'og:type', content: 'website' }],
     // Three-register typography (§2.7): Geist · Source Serif 4 · Geist Mono — all OFL.

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="370" font-family="-apple-system, Helvetica, Arial, sans-serif">
+<rect width="860" height="370" fill="#F7F8FB"/>
+<text x="20" y="30" font-size="16" font-weight="600" fill="#1B1D24">visual-spec v0.6.1 — light-mode accent ramp, before / after (text.inverse #FCFCFD, canvas #F7F8FB)</text>
+<text x="130" y="56" font-size="12" fill="#5B5F6B">accent · hover · active — before</text><text x="500" y="56" font-size="12" fill="#5B5F6B">accent · hover · active — after</text><text x="20" y="125" font-size="15" font-weight="600" fill="#1B1D24">Lagoon</text><rect x="130" y="70" width="110" height="80" rx="8" fill="#1F8FA3"/>
+<text x="140" y="100" font-size="15" font-weight="600" fill="#FCFCFD">Button</text>
+<text x="140" y="120" font-size="12" fill="#FCFCFD">accent</text>
+<text x="140" y="140" font-size="11" fill="#FCFCFD">#1F8FA3</text>
+<text x="130" y="170" font-size="12" fill="#A8443B">3.71:1 ✗ &lt; 4.5</text>
+<text x="130" y="188" font-size="11" fill="#5B5F6B">on canvas 3.58:1</text><rect x="248" y="70" width="110" height="80" rx="8" fill="#197D90"/>
+<text x="258" y="100" font-size="15" font-weight="600" fill="#FCFCFD">Button</text>
+<text x="258" y="120" font-size="12" fill="#FCFCFD">hover</text>
+<text x="258" y="140" font-size="11" fill="#FCFCFD">#197D90</text>
+<text x="248" y="170" font-size="12" fill="#3F7A55">4.68:1 ✓</text>
+<text x="248" y="188" font-size="11" fill="#5B5F6B">on canvas 4.52:1</text><rect x="366" y="70" width="110" height="80" rx="8" fill="#146B7C"/>
+<text x="376" y="100" font-size="15" font-weight="600" fill="#FCFCFD">Button</text>
+<text x="376" y="120" font-size="12" fill="#FCFCFD">active</text>
+<text x="376" y="140" font-size="11" fill="#FCFCFD">#146B7C</text>
+<text x="366" y="170" font-size="12" fill="#3F7A55">5.98:1 ✓</text>
+<text x="366" y="188" font-size="11" fill="#5B5F6B">on canvas 5.78:1</text><rect x="500" y="70" width="110" height="80" rx="8" fill="#1B8092"/>
+<text x="510" y="100" font-size="15" font-weight="600" fill="#FCFCFD">Button</text>
+<text x="510" y="120" font-size="12" fill="#FCFCFD">accent</text>
+<text x="510" y="140" font-size="11" fill="#FCFCFD">#1B8092</text>
+<text x="500" y="170" font-size="12" fill="#3F7A55">4.50:1 ✓</text>
+<text x="500" y="188" font-size="11" fill="#5B5F6B">on canvas 4.35:1</text><rect x="618" y="70" width="110" height="80" rx="8" fill="#006F81"/>
+<text x="628" y="100" font-size="15" font-weight="600" fill="#FCFCFD">Button</text>
+<text x="628" y="120" font-size="12" fill="#FCFCFD">hover</text>
+<text x="628" y="140" font-size="11" fill="#FCFCFD">#006F81</text>
+<text x="618" y="170" font-size="12" fill="#3F7A55">5.70:1 ✓</text>
+<text x="618" y="188" font-size="11" fill="#5B5F6B">on canvas 5.51:1</text><rect x="736" y="70" width="110" height="80" rx="8" fill="#005E6E"/>
+<text x="746" y="100" font-size="15" font-weight="600" fill="#FCFCFD">Button</text>
+<text x="746" y="120" font-size="12" fill="#FCFCFD">active</text>
+<text x="746" y="140" font-size="11" fill="#FCFCFD">#005E6E</text>
+<text x="736" y="170" font-size="12" fill="#3F7A55">7.25:1 ✓</text>
+<text x="736" y="188" font-size="11" fill="#5B5F6B">on canvas 7.00:1</text><text x="20" y="275" font-size="15" font-weight="600" fill="#1B1D24">Atelier</text><rect x="130" y="220" width="110" height="80" rx="8" fill="#B36B2E"/>
+<text x="140" y="250" font-size="15" font-weight="600" fill="#FCFCFD">Button</text>
+<text x="140" y="270" font-size="12" fill="#FCFCFD">accent</text>
+<text x="140" y="290" font-size="11" fill="#FCFCFD">#B36B2E</text>
+<text x="130" y="320" font-size="12" fill="#A8443B">4.05:1 ✗ &lt; 4.5</text>
+<text x="130" y="338" font-size="11" fill="#5B5F6B">on canvas 3.91:1</text><rect x="248" y="220" width="110" height="80" rx="8" fill="#9F5C26"/>
+<text x="258" y="250" font-size="15" font-weight="600" fill="#FCFCFD">Button</text>
+<text x="258" y="270" font-size="12" fill="#FCFCFD">hover</text>
+<text x="258" y="290" font-size="11" fill="#FCFCFD">#9F5C26</text>
+<text x="248" y="320" font-size="12" fill="#3F7A55">5.08:1 ✓</text>
+<text x="248" y="338" font-size="11" fill="#5B5F6B">on canvas 4.90:1</text><rect x="366" y="220" width="110" height="80" rx="8" fill="#8A4E1F"/>
+<text x="376" y="250" font-size="15" font-weight="600" fill="#FCFCFD">Button</text>
+<text x="376" y="270" font-size="12" fill="#FCFCFD">active</text>
+<text x="376" y="290" font-size="11" fill="#FCFCFD">#8A4E1F</text>
+<text x="366" y="320" font-size="12" fill="#3F7A55">6.42:1 ✓</text>
+<text x="366" y="338" font-size="11" fill="#5B5F6B">on canvas 6.20:1</text><rect x="500" y="220" width="110" height="80" rx="8" fill="#AB6325"/>
+<text x="510" y="250" font-size="15" font-weight="600" fill="#FCFCFD">Button</text>
+<text x="510" y="270" font-size="12" fill="#FCFCFD">accent</text>
+<text x="510" y="290" font-size="11" fill="#FCFCFD">#AB6325</text>
+<text x="500" y="320" font-size="12" fill="#3F7A55">4.51:1 ✓</text>
+<text x="500" y="338" font-size="11" fill="#5B5F6B">on canvas 4.35:1</text><rect x="618" y="220" width="110" height="80" rx="8" fill="#97541C"/>
+<text x="628" y="250" font-size="15" font-weight="600" fill="#FCFCFD">Button</text>
+<text x="628" y="270" font-size="12" fill="#FCFCFD">hover</text>
+<text x="628" y="290" font-size="11" fill="#FCFCFD">#97541C</text>
+<text x="618" y="320" font-size="12" fill="#3F7A55">5.69:1 ✓</text>
+<text x="618" y="338" font-size="11" fill="#5B5F6B">on canvas 5.49:1</text><rect x="736" y="220" width="110" height="80" rx="8" fill="#824717"/>
+<text x="746" y="250" font-size="15" font-weight="600" fill="#FCFCFD">Button</text>
+<text x="746" y="270" font-size="12" fill="#FCFCFD">active</text>
+<text x="746" y="290" font-size="11" fill="#FCFCFD">#824717</text>
+<text x="736" y="320" font-size="12" fill="#3F7A55">7.15:1 ✓</text>
+<text x="736" y="338" font-size="11" fill="#5B5F6B">on canvas 6.91:1</text></svg>

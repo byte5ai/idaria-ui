@@ -148,12 +148,12 @@
    Studio-lamp story. Separated from error.fg (hue 25°) and warning.fg (hue 80°).
    Light-mode L 0.57, dark-mode L 0.74 — same perceptual weight as Petrol. */
 [data-accent="atelier"] {
-  --accent: #B36B2E;
-  --accent-hover: #9F5C26;
-  --accent-active: #8A4E1F;
-  --accent-subtle: rgba(179, 107, 46, 0.10);
-  --accent-glow: rgba(179, 107, 46, 0.24);
-  --accent-glow-strong: rgba(179, 107, 46, 0.38);
+  --accent: #AB6325;
+  --accent-hover: #97541C;
+  --accent-active: #824717;
+  --accent-subtle: rgba(171, 99, 37, 0.10);
+  --accent-glow: rgba(171, 99, 37, 0.24);
+  --accent-glow-strong: rgba(171, 99, 37, 0.38);
   --accent-glow-core: rgba(245, 215, 175, 0.55);
 }
 [data-mode="dark"][data-accent="atelier"] {
@@ -171,12 +171,14 @@
    from 0.54 to 0.58 (more emissive, less absorbent), chroma 0.10 → 0.12.
    Critically, --accent-glow-core is bright cyan-white — the inner core of an
    actual light source, not a tinted shadow. This is what closes the light/dark
-   asymmetry the previous Botanical version had. */
+   asymmetry the previous Botanical version had.
+   v0.6.1: the light-mode ramp drops to L 0.554 (shipped hue 213° kept) so
+   text.inverse on accent meets 4.5:1 — see visual-spec §2.5.3 note. */
 [data-accent="lagoon"] {
-  --accent: #1F8FA3;
-  --accent-hover: #197D90;
-  --accent-active: #146B7C;
-  --accent-subtle: rgba(31, 143, 163, 0.12);
+  --accent: #1B8092;
+  --accent-hover: #006F81;
+  --accent-active: #005E6E;
+  --accent-subtle: rgba(27, 128, 146, 0.12);
   --accent-glow: rgba(60, 175, 195, 0.32);
   --accent-glow-strong: rgba(60, 175, 195, 0.48);
   --accent-glow-core: rgba(180, 238, 248, 0.60);
@@ -570,8 +572,8 @@ button { font: inherit; cursor: pointer; }
 .accent-card-header { display: flex; justify-content: space-between; align-items: center; }
 
 .accent-preview[data-show="petrol"]  { --accent: #0F7AB8; --accent-hover: #0C6CA8; --accent-subtle: rgba(15,122,184,0.10); --accent-glow: rgba(15,122,184,0.22); --accent-glow-strong: rgba(15,122,184,0.36); --accent-glow-core: rgba(165,215,240,0.55); }
-.accent-preview[data-show="atelier"] { --accent: #B36B2E; --accent-hover: #9F5C26; --accent-subtle: rgba(179,107,46,0.10); --accent-glow: rgba(179,107,46,0.24); --accent-glow-strong: rgba(179,107,46,0.38); --accent-glow-core: rgba(245,215,175,0.55); }
-.accent-preview[data-show="lagoon"]  { --accent: #1F8FA3; --accent-hover: #197D90; --accent-subtle: rgba(31,143,163,0.12); --accent-glow: rgba(60,175,195,0.32); --accent-glow-strong: rgba(60,175,195,0.48); --accent-glow-core: rgba(180,238,248,0.60); }
+.accent-preview[data-show="atelier"] { --accent: #AB6325; --accent-hover: #97541C; --accent-subtle: rgba(171,99,37,0.10); --accent-glow: rgba(171,99,37,0.24); --accent-glow-strong: rgba(171,99,37,0.38); --accent-glow-core: rgba(245,215,175,0.55); }
+.accent-preview[data-show="lagoon"]  { --accent: #1B8092; --accent-hover: #006F81; --accent-subtle: rgba(27,128,146,0.12); --accent-glow: rgba(60,175,195,0.32); --accent-glow-strong: rgba(60,175,195,0.48); --accent-glow-core: rgba(180,238,248,0.60); }
 [data-mode="dark"] .accent-preview[data-show="petrol"]  { --accent: #52B0E2; --accent-subtle: rgba(82,176,226,0.16); --accent-glow: rgba(82,176,226,0.28); --accent-glow-strong: rgba(82,176,226,0.44); --accent-glow-core: rgba(197,229,245,0.45); }
 [data-mode="dark"] .accent-preview[data-show="atelier"] { --accent: #E0A26B; --accent-subtle: rgba(224,162,107,0.18); --accent-glow: rgba(224,162,107,0.30); --accent-glow-strong: rgba(224,162,107,0.46); --accent-glow-core: rgba(250,228,200,0.45); }
 [data-mode="dark"] .accent-preview[data-show="lagoon"]  { --accent: #6FC8D6; --accent-subtle: rgba(111,200,214,0.20); --accent-glow: rgba(111,200,214,0.32); --accent-glow-strong: rgba(111,200,214,0.48); --accent-glow-core: rgba(210,245,250,0.50); }
@@ -1304,9 +1306,9 @@ button { font: inherit; cursor: pointer; }
         <div class="accent-card-header">
           <div>
             <div class="accent-card-name">2 · Atelier</div>
-            <div class="accent-card-meta">#B36B2E · OKLCH 0.57 0.13 50</div>
+            <div class="accent-card-meta">#AB6325 · OKLCH 0.571 0.119 57</div>
           </div>
-          <div class="accent-swatch" style="background:#B36B2E"></div>
+          <div class="accent-swatch" style="background:#AB6325"></div>
         </div>
         <button class="lume-btn">Primary</button>
         <input class="lume-input focused" value="focused" style="width:100%">
@@ -1326,16 +1328,16 @@ button { font: inherit; cursor: pointer; }
         <div class="accent-card-header">
           <div>
             <div class="accent-card-name">3 · Lagoon <span style="font-family:var(--font-mono);font-size:10px;color:var(--accent);margin-left:6px">REFINED</span></div>
-            <div class="accent-card-meta">#1F8FA3 · OKLCH 0.58 0.12 200</div>
+            <div class="accent-card-meta">#1B8092 · OKLCH 0.554 0.090 213</div>
           </div>
-          <div class="accent-swatch" style="background:#1F8FA3"></div>
+          <div class="accent-swatch" style="background:#1B8092"></div>
         </div>
         <button class="lume-btn">Primary</button>
         <input class="lume-input focused" value="focused" style="width:100%">
         <div class="lume-row selected">Selected row</div>
         <div style="margin-top:8px;font-size:12px;color:var(--text-primary);font-weight:600">Lit water · bioluminescence</div>
         <div class="accent-card-meta" style="font-family:var(--font-sans);font-size:12px;color:var(--text-secondary);line-height:1.55">
-          Refined from earlier Botanical: hue 195°→200° (cyan-shifted from deep pool to lit surface), light-mode L 0.54→0.58, chroma 0.10→0.12. The Lume story is now <i>lit water</i> — light passing through a shallow lagoon — strongest light-metaphor coherence of the three.
+          Refined from earlier Botanical: hue 195°→200° (cyan-shifted from deep pool to lit surface), light-mode L 0.54→0.58, chroma 0.10→0.12. The Lume story is now <i>lit water</i> — light passing through a shallow lagoon — strongest light-metaphor coherence of the three. v0.6.1: light-mode accent darkened to #1B8092 (L 0.554) for the 4.5:1 text.inverse floor; glow-core unchanged.
         </div>
         <div class="accent-card-meta" style="font-family:var(--font-sans);font-size:11px;color:var(--text-tertiary);line-height:1.5">
           <b>The twist:</b> <code style="font-family:var(--font-mono);font-size:11px">accent-glow-core</code> is bright cyan-white (#B4EEF8), not accent-tinted. The selection halo and focus rings now read as <i>emitted light</i> in light mode, not as accent-tinted shadow. Closes the previous light/dark imbalance.<br>
