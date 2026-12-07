@@ -16,6 +16,7 @@
     "stub-server": "tsx tools/stub-server/stubServer.ts",
     "pretest": "npm run gen:validator",
     "test": "vitest run",
+    "check:contrast": "tsx tools/contrast/checkContrast.ts",
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
     "lint": "eslint src test tools",
     "lint:fix": "eslint src test tools --fix",
