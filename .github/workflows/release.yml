@@ -119,16 +119,22 @@ jobs:
         run: |
           printf '%s' "$APPLE_P12_BASE64" | base64 -d > "$RUNNER_TEMP/developer-id.p12"
           printf '%s' "$APPLE_ASC_KEY_P8_BASE64" | base64 -d > "$RUNNER_TEMP/asc-key.p8"
+          # forceCodeSigning: with a p12 present, a missing/untrusted identity
+          # must fail HERE, not minutes later at notarytool with a misleading
+          # error (electron-builder otherwise only logs "skipped signing").
           {
             echo "CSC_LINK=file://$RUNNER_TEMP/developer-id.p12"
-            echo "CSC_KEY_PASSWORD=$APPLE_P12_PASSWORD"
             echo "APPLE_API_KEY=$RUNNER_TEMP/asc-key.p8"
             echo "APPLE_API_KEY_ID=$APPLE_ASC_KEY_ID"
             echo "APPLE_API_ISSUER=$APPLE_ASC_ISSUER_ID"
-            echo "EB_NOTARIZE=--config.mac.notarize=true"
+            echo "EB_NOTARIZE=--config.mac.notarize=true --config.mac.forceCodeSigning=true"
           } >> "$GITHUB_ENV"
 
       - name: Package installers
+        # The p12 password goes in as step env, not through $GITHUB_ENV: a
+        # newline in the secret would break (or inject into) that file format.
+        env:
+          CSC_KEY_PASSWORD: ${{ matrix.os == 'macos-latest' && env.APPLE_P12_PASSWORD || '' }}
         run: npx electron-builder ${{ matrix.args }} ${EB_NOTARIZE:-} --publish never
 
       # The .app is notarized + stapled by electron-builder above; the DMG
@@ -152,8 +158,12 @@ jobs:
           set -x
           for app in dist/mac*/*.app; do
             codesign --verify --deep --strict "$app"
-            if codesign -dv "$app" 2>&1 | grep -q 'Signature=adhoc'; then
-              echo "FAIL: $app is ad-hoc signed — the Developer ID did not apply" >&2
+            # Capture first, then match: piping into `grep -q` under pipefail
+            # can SIGPIPE codesign and silently skip the check. Assert the
+            # good case (Developer ID authority), not just "not ad-hoc".
+            sig=$(codesign -dv --verbose=2 "$app" 2>&1)
+            if ! grep -q '^Authority=Developer ID Application:' <<<"$sig"; then
+              echo "FAIL: $app is not signed with a Developer ID Application certificate" >&2
               exit 1
             fi
             xcrun stapler validate "$app"
