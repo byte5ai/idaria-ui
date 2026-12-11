@@ -207,7 +207,7 @@ export interface CanvasListMsg {
 
 export type NotificationSeverity = 'info' | 'success' | 'warning' | 'error';
 
-/** server → client: a user-facing notification (middleware NotificationRouter
+/** server → client: a user-facing notification (kernel NotificationRouter
  *  fan-out). Structured and server-authoritative. Severity maps to a FIXED
  *  UI element: info/success → toast (auto-dismiss), warning/error → banner
  *  (persists until dismissed); everything lands in the bell history. */

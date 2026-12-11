@@ -124,7 +124,7 @@ function headlineOf(d: Record<string, unknown>, layout: string | undefined): { h
   }
   if (d['answered'] === true) {
     const shown = layout !== undefined && layout !== 'table' ? ` · ${LAYOUT_LABEL[layout]}` : '';
-    return { headline: `ohne LLM beantwortet${shown}`, tone: 'answered' };
+    return { headline: `ohne Modell beantwortet${shown}`, tone: 'answered' };
   }
   return { headline: 'Daten → Agent', tone: 'model' };
 }

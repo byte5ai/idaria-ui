@@ -23,7 +23,7 @@ no longer a chat log; it is a workspace the agent composes for the task at hand.
 
 ## Why a canvas instead of a chat?
 
-Chat is the "DOS era" of LLM interaction: powerful but linear and text-only.
+Chat is the "DOS era" of model interaction: powerful but linear and text-only.
 idaria UI is the next layer — a desktop application where the agent
 **materialises live UI** as it orchestrates a request across source systems
 (Jira, ERP, HR, …):
@@ -33,7 +33,7 @@ idaria UI is the next layer — a desktop application where the agent
   Photoshop-class workspace — all rendered against a single validated,
   CSP-safe whitelist.
 - ⚡ **Deterministic where it matters.** Known flows get known UI: plugins
-  publish fixed canvas trees, navigation and refresh run LLM-free, and the
+  publish fixed canvas trees, navigation and refresh run model-free, and the
   static app menu survives error states — the user is never stranded.
 - 💡 **One material: Lume.** Light-as-material design system with hard rules
   (surface-nesting ladder, chrome budget, three user-bindable palettes) —
@@ -82,8 +82,8 @@ Three tiers, split across client × server:
 | Tier | Latency | What lives there |
 |---|---|---|
 | **1 — deterministic** | instant | This host app + `idaria-ui-channel`: rendering, validation, local operations, deterministic actions |
-| **2 — small LLM** | sub-second | `idaria-ui-orchestrator`: composition, style inference, action routing |
-| **3 — heavy LLM + tools** | seconds+ | idaria plugins: data, AI services, long-running operations |
+| **2 — small model** | sub-second | `idaria-ui-orchestrator`: composition, style inference, action routing |
+| **3 — heavy model + tools** | seconds+ | idaria plugins: data, AI services, long-running operations |
 
 See [`docs/architecture-3tier.svg`](docs/architecture-3tier.svg) and
 [`CONCEPT.md`](CONCEPT.md) for the full architecture, security surface and
@@ -104,7 +104,7 @@ refactor).
 | [`docs/tech-stack.md`](docs/tech-stack.md) | Tech-stack decision for the host app (Electron), with reasoning |
 | [`app/`](app/) | The host application — Electron, strict TypeScript, vitest |
 
-## Relationship to idaria core
+## Relationship to the idaria kernel
 
 idaria UI rides on [`byte5ai/idaria`](https://github.com/byte5ai/idaria). The
 protocol contract (`@idaria/canvas-core`: schemas + canonical fixtures) is

@@ -78,7 +78,7 @@ interface PickerProps {
 }
 
 /**
- * The agent of a conversation, chosen before the first turn. Only the agents
+ * The agent of a chat, chosen before the first turn. Only the agents
  * the server lists for this user are offered (availability is the server's);
  * the choice is fixed for the canvas once its first turn is sent — for another
  * agent, open another canvas.
@@ -101,7 +101,7 @@ export function AgentPicker({ agents, loaded, selectedId, serverUrl, onSelect }:
     );
   }
   return (
-    <div className="lume-agent-picker" role="radiogroup" aria-label="Agent für dieses Gespräch">
+    <div className="lume-agent-picker" role="radiogroup" aria-label="Agent für diesen Chat">
       <p className="lume-agent-picker-hint">Mit wem möchtest du sprechen?</p>
       <div className="lume-agent-picker-grid">
         {agents.map((agent) => {

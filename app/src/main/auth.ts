@@ -21,7 +21,7 @@ export function authDebug(msg: string): void {
  *  IdP carrying a `redirect_uri`. After the IdP, the browser lands on THAT
  *  callback host — which validates the pending-state cookie. When the canvas
  *  server origin and the callback host differ (a kernel reached through a
- *  proxy prefix, e.g. the harness `/bot-api/*` → middleware), running start
+ *  proxy prefix, e.g. the harness `/bot-api/*` → kernel), running start
  *  on the canvas origin sets the cookie on the wrong host → the callback
  *  fails with "missing pending-state cookie". So probe the start 302 once,
  *  read the real callback origin from `redirect_uri`, and run the WHOLE flow

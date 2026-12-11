@@ -18,7 +18,7 @@ Every `docs/mockups/*.html` file is published on the docs site at
 The UI as the whole desktop of a thin client, shown in the idaria design and
 with the product name idaria. The host OS only boots it. Every application on
 it is generated for the task from primitives and Lumens and works on live data
-through idaria core and its plugins. Three requests on Home produce three
+through the idaria kernel and its plugins. Three requests on Home produce three
 different applications:
 
 | Space | What it shows | Concept |

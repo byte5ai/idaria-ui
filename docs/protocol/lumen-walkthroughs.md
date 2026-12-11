@@ -541,7 +541,7 @@ debounce is the clean authoring form).
 
 | # | Finding | Sev | Status |
 |---|---|---|---|
-| **G1** | No author-defined function abstraction — `collides`/`menuRow` needed from many sites; `let` binds values, transitions can't call transitions. Forced inlining = bloat + LLM-reliability risk + patch-divergence. | 🔴 high | **fixed** — `defs` + `{apply}`, non-recursive (DAG), pure-in-params, §2.8 |
+| **G1** | No author-defined function abstraction — `collides`/`menuRow` needed from many sites; `let` binds values, transitions can't call transitions. Forced inlining = bloat + model-reliability risk + patch-divergence. | 🔴 high | **fixed** — `defs` + `{apply}`, non-recursive (DAG), pure-in-params, §2.8 |
 | **G2** | A **pure transition cannot invoke a capability** — §6 defined the wire event + policy but never the authoring trigger. Blocks every write-back / fetch / generateAsset. | 🔴 high | **fixed** — **effect bindings** (`effects: [{on,call,args,onResult,onError}]`), §6.4 |
 | **G3** | `StateLeaf` referenced (list/grid `of`) but never defined; `list<list>` boards and nested `const` tables depend on it. | 🟡 | **fixed** — §1.1 defines `StateLeaf` incl. nested `list`/`record` |
 | **G4** | Transition **return semantics** unstated — full state vs delta-merge; how to express "no change". | 🟡 | **fixed** — §2 states delta-merge; `{set:{}}` = no-op |
@@ -567,7 +567,7 @@ added only **interaction-surface** specifics — event payloads (R1), the data-r
 shape (R2), a dict-lookup helper (R3), effect debounce (R4) — none touching the
 core model. This is the expected **convergence**: each pass finds shallower things
 (structural → naming → abstraction → payload/IO detail). The standing risk is
-unchanged and unprovable on paper: **can an LLM emit valid LX reliably** — to be
+unchanged and unprovable on paper: **can a model emit valid LX reliably** — to be
 measured on a built L1 interpreter, with `defs`/invariants/golden-trace as the
 net. An independent adversarial pass (Codex, as for rev 2) is the recommended
 next check before implementation budget.
@@ -586,5 +586,5 @@ chrome spoofing; the taint claim). All are addressed in **rev 3.5** of
 `lumens-spec.md` (§2.9 totality/bounds/determinism, §6.4 effect determinism,
 §13.5 replay, §1.1 `assetRef` split, §3.1 anti-spoofing, §6 taint walk). The
 examples in this doc are updated to the rev-3.5 grammar. The standing risk is
-unchanged: **LLM emit-valid-LX reliability**, measurable only on a built L1
+unchanged: **model emit-valid-LX reliability**, measurable only on a built L1
 interpreter.

@@ -26,7 +26,7 @@ describe('decisionView', () => {
     const v = decisionView(ANSWERED);
     expect(v?.provider).toBe('Jev');
     expect(v?.tone).toBe('answered');
-    expect(v?.headline).toBe('ohne LLM beantwortet · Balkendiagramm');
+    expect(v?.headline).toBe('ohne Modell beantwortet · Balkendiagramm');
     expect(v?.lines.map((l) => [l.label, l.value, l.confidencePct])).toEqual([
       ['Gate', 'Daten, kein Sprachmodell nötig', 95],
       ['Datenquelle', 'odoo_query', 90],
@@ -67,7 +67,7 @@ describe('decisionView', () => {
 
   it('a chosen chart the rows did not fit: the shown table and why', () => {
     const v = decisionView({ ...ANSWERED, ui: { skeleton: 'plan', layout: 'table' } });
-    expect(v?.headline).toBe('ohne LLM beantwortet');
+    expect(v?.headline).toBe('ohne Modell beantwortet');
     expect(v?.lines.at(-1)).toEqual({ label: 'Gezeigt', value: 'Tabelle – die Zeilen passen nicht in ein Diagramm' });
   });
 
@@ -82,7 +82,7 @@ describe('decisionView', () => {
       steps: [{ task: 'canvas.detail-tool', choice: 'tool:get_issue', confidence: 0.93, ms: 160 }],
     });
     expect(v?.lines[0]).toEqual({ label: 'Detail-Abfrage', value: 'get_issue', confidencePct: 93, ms: 160 });
-    expect(v?.headline).toBe('ohne LLM beantwortet');
+    expect(v?.headline).toBe('ohne Modell beantwortet');
   });
 
   it('an older server without steps still gets its gate line', () => {
