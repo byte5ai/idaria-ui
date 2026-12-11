@@ -37,16 +37,16 @@ const MAX_TEXT = 80;
 const MAX_STEPS = 8;
 
 const TASK_LABEL: Readonly<Record<string, string>> = {
-  'fast-path.gate': 'Gate',
-  'fast-path.source': 'Datenquelle',
-  'fast-path.direct-plan': 'Gelernte Abfrage',
+  'fast-lane.gate': 'Gate',
+  'fast-lane.source': 'Datenquelle',
+  'fast-lane.direct-plan': 'Gelernte Abfrage',
   // the batch turn gate: every question of the turn in one request
-  'fast-path.turn-gate.data': 'Nur Daten',
-  'fast-path.turn-gate.complex': 'Komplex',
-  'fast-path.turn-gate.plan': 'Plan nötig',
-  'fast-path.turn-gate.source': 'Datenquelle',
-  'fast-path.turn-gate.direct': 'Gelernte Abfrage',
-  'fast-path.turn-gate.slot': 'Wert',
+  'fast-lane.turn-gate.data': 'Nur Daten',
+  'fast-lane.turn-gate.complex': 'Komplex',
+  'fast-lane.turn-gate.plan': 'Plan nötig',
+  'fast-lane.turn-gate.source': 'Datenquelle',
+  'fast-lane.turn-gate.direct': 'Gelernte Abfrage',
+  'fast-lane.turn-gate.slot': 'Wert',
   'canvas.layout': 'Darstellung',
   'canvas.detail-tool': 'Detail-Abfrage',
 };
