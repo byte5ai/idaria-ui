@@ -4,7 +4,7 @@
 > [`interactivity-concept.md`](interactivity-concept.md) holds the *rationale*
 > (the *why*, narrative), this document holds the *definition* (the *what*,
 > normative) — the types, the grammar, the contracts a renderer and an
-> orchestrator must implement. It is the Lumen counterpart to
+> presentation helper must implement. It is the Lumen counterpart to
 > [`protocol/1.0.md`](protocol/1.0.md) and a companion to
 > [`visual-spec.md`](visual-spec.md) (Lume) and [`../CONCEPT.md`](../CONCEPT.md)
 > (the canvas architecture).
@@ -794,7 +794,7 @@ type CapabilityRequest = { cap: CapabilityName, scope?: object };
 | `writeData` | internal / external-effect | **Class-D mutation contract** + `writeCapabilities` manifest | commit back (e.g. Jira) |
 | `tiles` | internal | **provider-allowlisted** fetch → sprite `DataRef`s | map tiles (OSM/Mapbox) |
 | `fetch` | internal / external-effect | allowlisted, agent-approved endpoint | live feed |
-| `generateAsset` | internal / external-effect | **idaria-core LLM connectors** (Tier 3) → `DataRef` | image/sound/voice — §6.2 |
+| `generateAsset` | internal / external-effect | **idaria kernel model plugins** (Tier 3) → `DataRef` | image/sound/voice — §6.2 |
 | `clipboard` | external-effect | confirmation-modal gate | copy |
 | `share` / `savePreset` | external-effect | §8/§9 | publish a Lumen |
 
@@ -835,21 +835,21 @@ All binaries (images, audio, video, tiles, voice) travel as **`DataRef`s**
 This is **cache-busting by construction** — the structural fix for stale-cache
 behaviour: the id *is* the content hash, so changed content is a *different id*
 and old content can never be addressed by a new reference. Path: origin
-(Tier-3 / connector) → `DataRef{id, signedToken, expiresAt}` →
+(Tier-3 / model plugin) → `DataRef{id, signedToken, expiresAt}` →
 `surface_data_ref_created` → client fetches **once** via HMAC token → local
 content-addressed store keyed by `id` (instant hits across turns/Lumens/canvases,
 automatic dedup) → invalidation **only** explicit (`expiresAt` or
 `surface_data_ref_invalidated`) → GC when unreferenced and expired. No
 time-based "maybe stale" guesswork.
 
-### 6.2 Generated material comes from idaria-core, not the Lumen
+### 6.2 Generated material comes from the idaria kernel, not the Lumen
 
 Generative assets (images, sounds, music, **synthesised voice**) are produced by
-the **LLM connectors wired into idaria-core**, never by the Lumen or the Tier-1
+the **model plugins wired into the idaria kernel**, never by the Lumen or the Tier-1
 client. The UI only *requests* (`generateAsset`) and *renders* the returned
 `DataRef`. Division of labour: **Lumen/Tier 1** declares + renders + animates
 (Ken-Burns etc.), generates nothing; **Tier 2** validates/brokers/caches/patches;
-**Tier 3 / core connectors** own the model, choice, cost, rate limits, and
+**Tier 3 / kernel model plugins** own the model, choice, cost, rate limits, and
 return a content-addressed `DataRef`. A regenerated asset is simply a new `id` —
 the old bytes GC out, nothing stale lingers.
 
@@ -1007,7 +1007,7 @@ The agent **authors rarely and reuses constantly** (`interactivity-concept.md`
   content-addressed (`preset-<sha256(spec)[:16]>`), parameterised**. Scopes
   (first match wins): first-party → tenant (`lumen-presets/<tenant>/shared/**`)
   → user (`lumen-presets/<tenant>/<user>/**`) → canvas-local. Instantiation is
-  **deterministic, near-zero-LLM**.
+  **deterministic, near-zero-model**.
 - **Resolve-then-generate.** Before any build, Tier 2 runs a library lookup (same
   shape as the pre-Tier-3 data-cache check): exact hit → instantiate; near hit →
   fork + patch; miss → cold-author (strong model) + offer to save.
@@ -1210,7 +1210,7 @@ ordering, workflow, defrag-viz, map); doing so converted "argued watertight" int
 §2.8, effect bindings §6.4 — visible only with reuse-across-sites and
 effects-from-pure-code) then the Rev-3.4 interaction-surface items (event payloads
 §4.1, `dataRef` projection §1.1, `lookup` §2.3, effect debounce §6.4). The
-remaining unknown — **LLM reliability emitting valid LX** — is unprovable on paper
+remaining unknown — **model reliability emitting valid LX** — is unprovable on paper
 and waits on a built L1 interpreter; an independent adversarial review is the
 recommended next check.
 
@@ -1235,5 +1235,5 @@ gas/frame/state caps, per-op output caps, the **kernel-gas schedule and v1.1
 kernel cut** + per-kernel algorithms, wakeup-budget caps for `tick`+`timer`, the
 capability-broker egress numbers (rate/quota/max-in-flight/idempotency/
 backpressure), **session-scoped consent budgets**, LX std-lib surface, scene perf
-ceiling, capability-consent granularity, LLM reliability emitting LX, preset
+ceiling, capability-consent granularity, model reliability emitting LX, preset
 trust/distribution — enumerated in `interactivity-concept.md` §13.

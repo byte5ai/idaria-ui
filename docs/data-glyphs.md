@@ -3,7 +3,7 @@
 > **The generative layer narrates state it should *show*.** The render patterns
 > already exist (KPI cards, status dots, charts, progress bars); what's missing
 > is the **authoring discipline** that makes the agent reach for them instead of
-> a sentence — the same LLM-text-bias that had left icons unaddressed. Plus one
+> a sentence — the same model-text-bias that had left icons unaddressed. Plus one
 > small affordance: a compact / `spark` `chart` variant for inline sparklines.
 
 **Status:** proposal / RFC. Targets the **UI Skill** (an authoring protocol), a
@@ -101,7 +101,7 @@ an `app:` arrow glyph + accent / `state.warning` tint). Document it as a recipe
 
 ## 6. Relationship to the icon work
 
-Both correct the same root cause — the LLM's bias toward text. Icons (PR #41,
+Both correct the same root cause — the model's bias toward text. Icons (PR #41,
 `docs/iconography.md`) give the agent a glyph *vocabulary* it can place;
 state-as-glyph gives it a *when-to-show-vs-narrate* discipline. They compose: the
 delta-chip arrow is literally an `app:` icon from that vocabulary.

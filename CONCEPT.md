@@ -4,19 +4,19 @@
 
 Version 0.15 — closes the two residual blockers Codex flagged on v0.14: revision notation in the Security Surface confirmation-pattern example moved to opaque `Rn` / `Rm`; `suggestedActions.validUntilRevision` retyped from `number` to `RevisionId` (opaque). `TargetRef.timeRange` extended with optional `trackId` and `clipId` so timeline-scrub on `timeline` primitives is fully addressable. v0.14 — closes Codex v0.13 blockers (three remaining): Beam target fields collapsed into the unified `TargetRef` (the v0.13 unification only reached three of four call sites — Beam was missed). `selection` cross-cutting trait removed (fourth selection-ownership collision site that escaped the v0.13 pass). Revision notation in the event grammar table moved from `N` / `N+1` integer-arithmetic style to `R0` / `R1` opaque-identifier style, restoring the equality-only contract. Plus optional fixes: `TargetRef` now ten variants (added `timeRange` for media/timeline operations; corrected count); mixed-`dataClass` container guidance; `viewState`-budget heuristic changed from "drop smallest first" to "drop non-referenced + non-selection-bearing first" with budget numbers explicitly marked as spike-tunable initial defaults. v0.13 — closes the remaining Codex blockers and cheap-wins on v0.12. **`TargetRef` as concrete discriminated union**, used everywhere the older "TargetRef" stub appeared. **Write-tool capability contract** — concrete schema convention for how a Tier-3 sub-agent tool declares its write capabilities so Tier 2 can derive `editable` / `canAddItems` / `canRemoveItems` / `canReorder` deterministically. **Selection ownership reconciled** as client view-state across all sections (State Model + Authority Split + Local Operations Catalog now agree). Region addressing pinned to `bufferContentHash` + coordinate space; textrange anchoring escaped from fragile numeric offsets via content-hash + segment anchors. Class-D / Beam **same-target arbitration** rule. `viewState` token budget with changed-containers-only and truncation fallback. `surface_mutation_resolved` lifted into the canonical Event Grammar table. `basedOnRevision` typed as opaque `RevisionId` consistent with v0.5. `surface_mutation_resolved` reserves `originAuthor` / `originSession` for v2 multi-user conflict provenance. v0.12 — closes Codex review on v0.10+v0.11 (authority/state-boundary blocker, stable-reference blocker) and adds the fourth interaction class. Major additions: **Authority Model & Stable References** (LLM owns UI structure + which data was delivered; client owns view-state; stable IDs are the lingua franca for every datapoint). **Direct Data Mutation (Class D)** — inline edit/delete/draw with optimistic UI, mutability-capabilities declared per field by the agent, async resolve via new `_pendingMutation` sentinel and `surface_mutation_resolved` event. **Async Architecture & Element-Locking** — UI never freezes during LLM work; locks scope to the smallest element that could be inconsistent, not the whole canvas. Naming: **Beam** replaces "annotation-as-prompt" (active, gestural, fits Lume's light vocabulary), **Trace** replaces session-history / audit log. Reserves Flare and Spark in a documented light-vocabulary discipline so future concepts don't trigger naming round-trips. Plus six Codex quick-wins: state-boundary table per affordance, `suggestedActions` schema with revision-basis validity, long-press arbitration rules. v0.11 — interaction model defined: intent is spatial, not locked in a text box. Inherent affordances live client-side (hard rule, extends local-ops catalog to data-structure standard ops). Context-invoke gesture (long-press primary, right-click desktop shortcut, hover dropped, double-click stays edit). First-class action panel (deterministic affordances + agent-pre-supplied `suggestedActions` + beam field, no turn on open). Beam-as-prompt with target granularity; trace as a standard element, screen otherwise noise-free. No persistent bottom prompt bar in v1 (⌘K command layer + cold-start field instead); persistent bar documented as fallback. v0.10 — input model made explicit: three prompt-input classes (canvas-level prompt · container-internal inputs · container-scoped prompt), `targetContainerId` added to `IncomingTurn`, routing rules in Tier 2. v0.9 — typography architecture locked at the concept level: three registers (structural / prose / mono), bound to three families in `docs/visual-spec.md` v0.3 (Geist · Source Serif 4 · Geist Mono). UI Skill gains a `prose-vs-structure protocol` alongside the palette-binding protocol; `style` trait extends to carry `"prose"` and `"mono"` register markers. v0.8: material identity (Lume) named and locked; accent slot becomes user-bindable across three curated palettes (Petrol / Atelier / Lagoon, Lagoon default), bound via the existing context-aware prefs model. UI Skill gained a `palette-binding protocol`. Visual specification carved out to [`docs/visual-spec.md`](docs/visual-spec.md) v0.2. v0.7 baseline: DataRef lifecycle (content-addressed, buffer ownership, GC), per-mutation mutex semantics, sub-agent cancellation, Tier-2 data cache between turns, external-effect action classification with confirmation pattern, `canvas-activate` action type, Tier-2 statelessness wrt active canvas, referential-continuity contract. v0.6: direct-gesture vs. routed-local-op split, canonical `DataRef` shape, concrete boot handshake, editor-primitive required fields, preview-vs-durable ops, contextKey per canvas, sentinel mechanism, server-assigned `surfaceSeq`. v0.5: forward-compat hooks for shared canvases. v0.4: 2D architecture, editor primitives, local ops catalog, multiple canvases, context-aware prefs, protocol versioning.
 
-> **Update 2026-11 (idaria#2042, idaria-ui#52) — agents on the canvas.** A canvas belongs to **exactly one agent**, chosen by the user and fixed once its first turn is sent. Tier 2 is no longer a UI orchestrator that decides in front of the agents: it is the **presentation helper of that agent** (an internal helper in the agent's envelope, in the sense of `docs/terminology.md`). See [Agents on the canvas](#agents-on-the-canvas). Package and plugin ids (`idaria-ui-orchestrator`, `canvasChatAgent@1`) keep their historical names.
+> **Update 2026-11 (idaria#2042, idaria-ui#52) — agents on the canvas.** A canvas belongs to **exactly one agent**, chosen by the user and fixed once its first turn is sent. Tier 2 is no longer a UI orchestrator that decides in front of the agents: it is the **presentation helper of that agent** (a helper in the agent's envelope, in the sense of `docs/terminology.md`). See [Agents on the canvas](#agents-on-the-canvas). Package and plugin ids (`idaria-ui-orchestrator`, `canvasChatAgent@1`) keep their historical names.
 
 ---
 
 ## Vision
 
-Chat is the "DOS era" of LLM interaction: powerful, but linear, text-only, single-stream. idaria UI is the next layer: a desktop surface where the agent **materialises live UI** (text, lists, tables, panes, media, editor regions — composed from a fixed vocabulary of primitives) as it orchestrates a request across source systems.
+Chat is the "DOS era" of model interaction: powerful, but linear, text-only, single-stream. idaria UI is the next layer: a desktop surface where the agent **materialises live UI** (text, lists, tables, panes, media, editor regions — composed from a fixed vocabulary of primitives) as it orchestrates a request across source systems.
 
 The canvas is **persistent, multi-turn, stateful**, its own surface with a clean mode-switch next to the chat channels. The user's tools (Jira, ERP, HR, …) stay where they are — idaria UI replaces only the manual aggregation, comparison, triage and editing work on top of them.
 
-The UI is **not authored by a designer and not picked from a theme menu**. It is generated per turn from a fixed vocabulary of primitives, in a layout the agent infers from the user's preferences, the use case and conversational requests. Top-tier LLMs already know what a Norton Commander layout, a Photoshop workspace or a Dashboard look like — they can express any of these (and mix them) by composing the same primitive vocabulary, rendered in the single shipped idaria theme.
+The UI is **not authored by a designer and not picked from a theme menu**. It is generated per turn from a fixed vocabulary of primitives, in a layout the agent infers from the user's preferences, the use case and conversational requests. Top-tier models already know what a Norton Commander layout, a Photoshop workspace or a Dashboard look like — they can express any of these (and mix them) by composing the same primitive vocabulary, rendered in the single shipped idaria theme.
 
-The bottleneck for what the canvas can show should be the model, not the architecture. The concept must be ready for the next 1–2 LLM generations (Claude Mythos, GPT-6, real-time models) without architectural rework.
+The bottleneck for what the canvas can show should be the model, not the architecture. The concept must be ready for the next 1–2 model generations (Claude Mythos, GPT-6, real-time models) without architectural rework.
 
 ---
 
@@ -24,29 +24,29 @@ The bottleneck for what the canvas can show should be the model, not the archite
 
 UI work is split across two orthogonal dimensions:
 
-- **Tier** = latency/LLM-load class (1 = none/instant, 2 = small/fast, 3 = full/long-running).
-- **Side** = where it runs (Client = user's machine; Server = idaria core deployment).
+- **Tier** = latency/model-load class (1 = none/instant, 2 = small/fast, 3 = full/long-running).
+- **Side** = where it runs (Client = user's machine; Server = idaria kernel instance).
 
 | | **Client** (user's machine) | **Server** (idaria core) |
 |---|---|---|
-| **Tier 1 — Surface** *(deterministic, no LLM, instant)* | **Canvas Host App** (idaria UI)<br>• renders primitive tree<br>• holds local state (selections, scroll, drag, brush buffer, …)<br>• **local operations catalog** (brush, blur, curves, audio-trim, video-cut, …)<br>• schema-validate + style-normalise | **`idaria-ui-channel`** *(kind: channel)*<br>• WebSocket endpoint + auth<br>• `IncomingTurn` forming<br>• stream forwarding<br>• no LLM logic |
-| **Tier 2 — Presentation helper of the agent** *(small/fast LLM, sub-second)* | — | **`idaria-ui-orchestrator`** *(kind: system-module)*<br>• resolves the canvas's agent envelope first, without a model; runs inside it, parallel to the agent<br>• UI Skill (composition-idiom library)<br>• Haiku-class LLM (configurable)<br>• primitive selection + composition<br>• action routing (local Tier-1 vs Tier-3)<br>• canvas-state + user-prefs store<br>• per-session turn serialisation |
-| **Tier 3 — Content / Tools** *(heavy LLM + slow tools OK)* | — | **The selected agent** and the capabilities it is given *(plugins of kind: agent / tool / integration)*<br>• Sonnet, Opus, GPT, Gemini, …<br>• Jira, ERP, HR, AI-background-removal, …<br>• long-running operations |
+| **Tier 1 — Surface** *(deterministic, no model, instant)* | **Canvas Host App** (idaria UI)<br>• renders primitive tree<br>• holds local state (selections, scroll, drag, brush buffer, …)<br>• **local operations catalog** (brush, blur, curves, audio-trim, video-cut, …)<br>• schema-validate + style-normalise | **`idaria-ui-channel`** *(kind: channel)*<br>• WebSocket endpoint + auth<br>• `IncomingTurn` forming<br>• stream forwarding<br>• no model logic |
+| **Tier 2 — Presentation helper of the agent** *(small/fast model, sub-second)* | — | **`idaria-ui-orchestrator`** *(kind: system-module)*<br>• resolves the canvas's agent envelope first, without a model; runs inside it, parallel to the agent<br>• UI Skill (composition-idiom library)<br>• Haiku-class model (configurable)<br>• primitive selection + composition<br>• action routing (local Tier-1 vs Tier-3)<br>• canvas-state + user-prefs store<br>• per-session turn serialisation |
+| **Tier 3 — Content / Tools** *(heavy model + slow tools OK)* | — | **The selected agent** and the capabilities it is given *(plugins of kind: agent / tool / integration)*<br>• Sonnet, Opus, GPT, Gemini, …<br>• Jira, ERP, HR, AI-background-removal, …<br>• long-running operations |
 
 ```mermaid
 flowchart TB
-  subgraph T1["Tier 1 — Surface · deterministic · no LLM · instant"]
+  subgraph T1["Tier 1 — Surface · deterministic · no model · instant"]
     direction LR
     HOST["<b>Client</b><br/>Canvas Host App (idaria UI)<br/><i>renders primitive tree</i><br/><i>local state · local ops catalog</i><br/><i>schema-validate · style-normalize</i>"]
     CHAN["<b>Server</b><br/>idaria-ui-channel<br/><i>kind: channel</i><br/>WebSocket · auth<br/>IncomingTurn forming<br/>stream forwarding"]
     HOST <-->|"WebSocket<br/>turns + surface_* events"| CHAN
   end
 
-  subgraph T2["Tier 2 — Presentation helper of the agent · fast LLM · sub-second"]
-    ORCH["<b>Server only</b><br/>idaria-ui-orchestrator<br/><i>kind: system-module</i><br/>runs in the agent's envelope<br/>UI Skill · Haiku-class LLM<br/>primitive selection + composition<br/>canvas-state + user-prefs<br/>action routing"]
+  subgraph T2["Tier 2 — Presentation helper of the agent · fast model · sub-second"]
+    ORCH["<b>Server only</b><br/>idaria-ui-orchestrator<br/><i>kind: system-module</i><br/>runs in the agent's envelope<br/>UI Skill · Haiku-class model<br/>primitive selection + composition<br/>canvas-state + user-prefs<br/>action routing"]
   end
 
-  subgraph T3["Tier 3 — Content / Tools · heavy LLM · slow OK"]
+  subgraph T3["Tier 3 — Content / Tools · heavy model · slow OK"]
     CONT["<b>Server only</b><br/>existing idaria plugins<br/><i>kind: agent · tool · integration</i><br/>Sonnet · Opus · GPT · Gemini<br/>Jira · ERP · AI-services · …"]
   end
 
@@ -76,7 +76,7 @@ The single most important architectural rule, and the answer to "who knows what 
 
 | Authority | What it owns |
 |---|---|
-| **LLM (Tier 2)** | UI structure: which canvases exist, which containers / sections / elements live in each canvas, **which data set each element was delivered with**, all schema for mutability and suggested actions. The agent is the canonical source of truth for the *structure*. |
+| **Model (Tier 2)** | UI structure: which canvases exist, which containers / sections / elements live in each canvas, **which data set each element was delivered with**, all schema for mutability and suggested actions. The agent is the canonical source of truth for the *structure*. |
 | **Client (Tier 1)** | View-state inside elements: local sort, filter, group, pagination, hidden columns, current selection, scroll position, expand/collapse, hover, unsubmitted form input. The client is the canonical source of truth for the *current presentation*. |
 | **Both communicate over** | **stable IDs/hashes on every datapoint** — the lingua franca |
 
@@ -238,7 +238,7 @@ Thin server-side counterpart to the Host App. Server-hosted plugin under `middle
 - Host the WebSocket endpoint the Host App connects to.
 - Authenticate the user (reuses idaria core auth — local + OIDC).
 - Form `IncomingTurn` from client events (`channelId`, `tenantId`, `userId`, `conversationId`, `canvasSessionId`, payload).
-- Forward the stream of surface events from Tier 2 back to the client. No transformation, no LLM, no domain logic.
+- Forward the stream of surface events from Tier 2 back to the client. No transformation, no model, no domain logic.
 - Carry the canvas's agent: `turn.agentId` → `IncomingTurn.metadata.agentId`; stamp every outgoing message with the speaker the kernel's routing decision names; answer the agent directory (`agents`). It never chooses an agent. See [Agents on the canvas](#agents-on-the-canvas).
 - Honour the `dispatchService` field — wire its `TurnDispatcher` to `canvasChatAgent@1`.
 
@@ -284,7 +284,7 @@ config:
   canvas_protocol_version: "1.0"
 ```
 
-**Per-mutation mutex** (refined from earlier "per-turn" wording): the mutex is **per `canvasSessionId`**, but it protects each individual state mutation, **not the whole turn**. Tier 2 holds the mutex only while reading + writing the canvas-state. While Tier 3 sub-agents run, the mutex is released so that other mutations (a user typing a follow-up, another sub-agent returning) can proceed without blocking on a long-running Tier-3 call. Concurrent sub-agent returns and incoming user turns serialise via repeated short mutex acquisitions, each producing exactly one revisioned patch.
+**Per-mutation mutex** (refined from earlier "per-turn" wording): the mutex is **per `canvasSessionId`**, but it protects each individual state mutation, **not the whole turn**. Tier 2 holds the mutex only while reading + writing the canvas-state. While Tier 3 helpers run, the mutex is released so that other mutations (a user typing a follow-up, another helper returning) can proceed without blocking on a long-running Tier-3 call. Concurrent helper returns and incoming user turns serialise via repeated short mutex acquisitions, each producing exactly one revisioned patch.
 
 **Tier-2 is stateless wrt active canvas.** Each `IncomingTurn` carries its own `canvasSessionId`; Tier 2 never holds a "current canvas" variable. Background Tier-3 work for canvas A can emit updates even while the client displays canvas B — those updates simply land in canvas A's state and are visible when the user switches back. (Important for v2+ multi-user as well.)
 
@@ -295,17 +295,17 @@ config:
 3. **Referential continuity contract**: every composition or patch synthesis decision uses the loaded state as truth. References like "of them", "this row", "the highlighted ones" resolve against the in-memory tree; Tier 2 never re-asks Tier 3 for data it already has in state or in the dataRef cache (see below).
 4. Decides: **local action** (Tier-1 catalog), **UI composition** (style/layout), or **content-bound** (needs new data from Tier 3).
 5. Local action → emit `surface_local_action` event to Tier 1.
-6. UI composition → small LLM call with UI Skill + current tree + prefs → emit `surface_snapshot` (rare; only for fundamental restructure) or `surface_patch` (default, preserves user state).
-7. Content-bound → delegate to `chatAgent@1`. Sub-agents return structured data via sentinel envelope. Each return acquires the mutex briefly, mutates state, emits one revisioned patch, releases.
+6. UI composition → small model call with UI Skill + current tree + prefs → emit `surface_snapshot` (rare; only for fundamental restructure) or `surface_patch` (default, preserves user state).
+7. Content-bound → delegate to `chatAgent@1`. Helpers return structured data via sentinel envelope. Each return acquires the mutex briefly, mutates state, emits one revisioned patch, releases.
 8. **Update written incrementally**: each patch increments `treeRevision` by 1 under the mutex; canvas-state and user prefs are written through to `memoryStore@1` at the same time.
 
 ### Per-canvas data cache (Tier-2 internal)
 
-Between turns, Tier 2 keeps a **per-`canvasSessionId` data cache** of structured payloads returned by Tier-3 sub-agents. Cache key: the `DataRef.id`. Backing: `memoryStore@1` under `canvas-state/<tenantId>/<canvasSessionId>/cache/<dataRefId>` with the same `expiresAt` as the corresponding signed token.
+Between turns, Tier 2 keeps a **per-`canvasSessionId` data cache** of structured payloads returned by Tier-3 helpers. Cache key: the `DataRef.id`. Backing: `memoryStore@1` under `canvas-state/<tenantId>/<canvasSessionId>/cache/<dataRefId>` with the same `expiresAt` as the corresponding signed token.
 
-Before any Tier-3 call, Tier 2 checks the cache. If the data is present and unexpired, the call is skipped and the existing dataRef is reused. This is what allows queries like "how big are they in revenue?" (Walkthrough 4 step 18) to be answered from the earlier web-search payload without a second sub-agent call.
+Before any Tier-3 call, Tier 2 checks the cache. If the data is present and unexpired, the call is skipped and the existing dataRef is reused. This is what allows queries like "how big are they in revenue?" (Walkthrough 4 step 18) to be answered from the earlier web-search payload without a second helper call.
 
-### Sub-agent cancellation (best-effort)
+### Helper cancellation (best-effort)
 
 When the user changes direction mid-flight (Walkthrough 4 step 9: "actually focus on their AI strategy first"), Tier 2 marks already-dispatched Tier-3 calls as obsolete. v1 uses **soft cancellation**: the Tier-3 call runs to completion (idaria's tool API has no hard-cancel), but its return is dropped without state mutation and without patch emission. Tier 2 logs the cancellation for observability. Hard cancellation is a v2+ topic that depends on idaria-core support.
 
@@ -333,7 +333,7 @@ Large system-prompt block, prompt-cached. Contains:
 
 ## Tier 3 — Content Agents (with one new convention)
 
-Existing idaria agents/tools/integrations, unchanged in interface. New optional convention for canvas-aware tools/sub-agents: return result as a **pure-JSON sentinel envelope** (the orchestrator's parser is `JSON.parse`-based):
+Existing idaria agents/tools/integrations, unchanged in interface. New optional convention for canvas-aware tools/helpers: return result as a **pure-JSON sentinel envelope** (the agent runtime's parser is `JSON.parse`-based):
 
 ```json
 {
@@ -346,11 +346,11 @@ Existing idaria agents/tools/integrations, unchanged in interface. New optional 
 }
 ```
 
-Mirrors the existing **JSON-parsed sentinel** pattern (`_pendingUserChoice`, `_pendingRoutineList` — parsed by the orchestrator via `JSON.parse` of the tool result content; see `orchestrator.ts:514+`). `_pendingSlotCard` follows a separate path (direct drain from a built-in tool state), but for tools and sub-agents emitting canvas-aware payloads the **JSON-sentinel-parse mechanism is canonical** — that is what `_pendingCanvasTree` and `_pendingStructuredPayload` use. Classic channels render `prose` and ignore the rest.
+Mirrors the existing **JSON-parsed sentinel** pattern (`_pendingUserChoice`, `_pendingRoutineList` — parsed by the agent runtime via `JSON.parse` of the tool result content; see `orchestrator.ts:514+`). `_pendingSlotCard` follows a separate path (direct drain from a built-in tool state), but for tools and helpers emitting canvas-aware payloads the **JSON-sentinel-parse mechanism is canonical** — that is what `_pendingCanvasTree` and `_pendingStructuredPayload` use. Classic channels render `prose` and ignore the rest.
 
 **Tools with editor-class operations** (e.g. `apply_ai_background_removal`, `transcribe_audio`, `extract_subjects_from_image`) live here — anything that takes time, calls an external service, or invokes an AI model. Standard editor operations (blur, brush, curves, …) live in the Tier-1 local catalog, not here.
 
-**Plugin-API change** (PR for `byte5ai/idaria` main): documented optional `structured?` output-envelope convention for tools/sub-agents.
+**Plugin-API change** (PR for `byte5ai/idaria` main): documented optional `structured?` output-envelope convention for tools/helpers.
 
 ---
 
@@ -370,7 +370,7 @@ Capability names in manifests are **versioned** (`canvasChatAgent@1`). Runtime s
 
 ## Channel ↔ Tier-2 Routing
 
-`CoreApi.handleTurnStream` has no service-selector parameter; `TurnDispatcher` is wired at boot to one orchestrator service.
+`CoreApi.handleTurnStream` has no service-selector parameter; `TurnDispatcher` is wired at boot to one agent runtime service.
 
 **Additive SDK extension**: `channel.dispatchService?: string` in the channel manifest. Boot wires the channel-specific dispatcher to the resolved service. Defaults to `chatAgent@1` for classic channels.
 
@@ -515,7 +515,7 @@ Multi-target ("compare list A with list B") via multi-select before beaming → 
 
 ### Beam lifecycle + Trace
 
-A pending beam sticks visibly to its target while the agent works. On resolution (success, error, or user-cancel) it disappears — the screen stays noise-free, which is non-negotiable. Failure semantics: on `surface_error` for the beam's spawning turn the beam shows an inline error chip for a few seconds and then fades; on sub-agent cancellation the beam disappears without trace.
+A pending beam sticks visibly to its target while the agent works. On resolution (success, error, or user-cancel) it disappears — the screen stays noise-free, which is non-negotiable. Failure semantics: on `surface_error` for the beam's spawning turn the beam shows an inline error chip for a few seconds and then fades; on helper cancellation the beam disappears without trace.
 
 The command history (what was beamed, what the agent built in response) lives in a **Trace** — a standard canvas-level element reachable on demand. The Trace is the *command* record, distinct from the *result* state (which is the current canvas itself). Related to `crossChannelConversationMemory@1`. Standard state of the canvas is Trace-collapsed; the user opens it to audit or replay.
 
@@ -556,14 +556,14 @@ The agent declares per-field and per-collection what the client may mutate. With
 }
 ```
 
-**Capability source**: Tier 2 derives capabilities from the **Tier-3 tool schemas it has available**. If a Jira sub-agent exposes `update_ticket(id, fields)`, the listed fields are flagged editable on the corresponding row. If no write tool exists for a data class, every field is read-only. Tier 2 is the translator from "Tier 3 can do this" to "client may offer this".
+**Capability source**: Tier 2 derives capabilities from the **Tier-3 tool schemas it has available**. If a Jira helper exposes `update_ticket(id, fields)`, the listed fields are flagged editable on the corresponding row. If no write tool exists for a data class, every field is read-only. Tier 2 is the translator from "Tier 3 can do this" to "client may offer this".
 
 #### Write-tool capability contract
 
 Tier 2 cannot guess capabilities from arbitrary tool names. Tier-3 tools that mutate data declare their write capabilities in a **standard manifest annotation** so Tier 2 can derive `editable` / `canAddItems` / `canRemoveItems` / `canReorder` deterministically:
 
 ```yaml
-# in the Tier-3 sub-agent / tool manifest
+# in the Tier-3 helper / tool manifest
 writeCapabilities:
   - dataClass: "jira.ticket"
     operation: "update"
@@ -591,7 +591,7 @@ writeCapabilities:
       orderField: "sequence"
 ```
 
-**Tier-2 derivation rules** (deterministic, no LLM call needed at container-build time):
+**Tier-2 derivation rules** (deterministic, no model call needed at container-build time):
 
 | Tool operation | Sets on container/field |
 |---|---|
@@ -665,13 +665,13 @@ The capability schema carries only **client-checkable constraints**: `type`, `mi
 
 ### Why edit-as-prompt was rejected
 
-Some tools (Claude Design among them) treat inline edits as auto-generated prompts ("edit text xyz to 'yadda'"). That is universal but never snappy — every keystroke roundtrip is a full LLM turn. Class D is the deliberate trade: declare capabilities once, then run client-side optimistic updates that hit Tier 3 directly, bypassing Tier-2 LLM cost. Tier 2 still routes; it does not synthesise.
+Some tools (Claude Design among them) treat inline edits as auto-generated prompts ("edit text xyz to 'yadda'"). That is universal but never snappy — every keystroke roundtrip is a full model turn. Class D is the deliberate trade: declare capabilities once, then run client-side optimistic updates that hit Tier 3 directly, bypassing Tier-2 model cost. Tier 2 still routes; it does not synthesise.
 
 ---
 
 ## Async Architecture & Element-Locking
 
-The canvas never freezes while the LLM works. This is non-negotiable for the "snappy OS" feel.
+The canvas never freezes while the model works. This is non-negotiable for the "snappy OS" feel.
 
 ### Async by default
 
@@ -691,7 +691,7 @@ When a turn is going to **mutate or replace** part of the tree, the client locks
 | Class-D mutation on a single field | that field on that row only (other fields, other rows, other containers stay interactive) |
 | Class-D delete of a list item | that item only |
 | Beam on a container that the agent is rebuilding | the entire container (because the rebuild may replace any sub-element) |
-| Sub-agent stream emitting a series of `surface_patch` events into a container | the patched sub-tree, as patches land; siblings stay unlocked |
+| Helper stream emitting a series of `surface_patch` events into a container | the patched sub-tree, as patches land; siblings stay unlocked |
 | Editor local-op (Class B) that produces a new DataRef | the primitive whose buffer is being recomputed |
 
 Locked = receives a subtle `pending` treatment + blocks edits and beams to that scope until resolved. The rest of the canvas including unrelated containers, View-State changes, Trace, ⌘K, all stay fully interactive.
@@ -721,7 +721,7 @@ Three sub-cases, simplest to hardest:
 Edge cases that need empirical resolution in the spike — flagged but not fully specified now:
 
 - **Stale-DataRef during mutation**: a mutation targets a row whose underlying DataRef just expired. Spike measures whether the practical incidence justifies a richer reconciliation path.
-- **Reordering during stream**: a sub-agent streams 50 row-appends while the user is sorting locally. Stable IDs ensure correctness; UX-perception (does it feel coherent?) needs measurement.
+- **Reordering during stream**: a helper streams 50 row-appends while the user is sorting locally. Stable IDs ensure correctness; UX-perception (does it feel coherent?) needs measurement.
 - **Burst of Class-D edits**: power-user edits 20 cells in 5 seconds; does the resolution pipeline keep up, or do we need throttling? Spike.
 
 These are research items, not unspecified holes. The architecture above carries them; tuning happens with real numbers.
@@ -785,9 +785,9 @@ This is the single shape. The cross-cutting `dataRef` trait carries a `DataRef`.
 |---|---|
 | **ID derivation** | Content-addressed: `id = "<kind>-<sha256(content)[:16]>"`, where `kind` is `"pixel"`, `"vector"`, `"audio"`, `"video"`, `"struct"`, etc. Same content → same id, dedup automatic |
 | **Buffer ownership — pixel/audio/video/vector** | Held by **Tier 1 client** in its render-detail layer (large binary buffers never leave the client unless explicitly uploaded for a Tier-3 op). Tier 2 holds only `{id, signedToken, expiresAt}` plus content metadata in canvas-state |
-| **Buffer ownership — structured payload from Tier 3** (Jira tickets, ERP rows, …) | Held by Tier 2 in the per-canvas data cache (see Tier 2). Server-fetchable via signed token for re-render or sub-agent re-use |
+| **Buffer ownership — structured payload from Tier 3** (Jira tickets, ERP rows, …) | Held by Tier 2 in the per-canvas data cache (see Tier 2). Server-fetchable via signed token for re-render or helper re-use |
 | **Creation — Class B durable op** | Tier 1 computes the new buffer locally, hashes it, sends `IncomingTurn { action: { type: "buffer-mutated", target, newDataRef } }`. Tier 2 confirms via `surface_patch` referencing the new id; Tier 2 also emits `surface_data_ref_created` so the system knows the ref is now live |
-| **Creation — Tier-3 structured payload** | Sub-agent returns payload; Tier 2 hashes, places in cache under namespace `canvas-state/<…>/cache/<dataRefId>`, emits `surface_data_ref_created` |
+| **Creation — Tier-3 structured payload** | Helper returns payload; Tier 2 hashes, places in cache under namespace `canvas-state/<…>/cache/<dataRefId>`, emits `surface_data_ref_created` |
 | **Reference from primitive** | The `dataRef` trait on a primitive holds `{id, signedToken, expiresAt}`; the client uses the token to fetch the buffer (if buffer lives server-side) or look up its local store (if buffer is client-held) |
 | **Invalidation** | (a) `expiresAt` reached → automatic; (b) explicit `surface_data_ref_invalidated` from Tier 2 when a durable op replaces the buffer or when the cache TTL fires |
 | **Garbage collection** | Tier 1: drops local buffer when no live primitive references it AND its expiry has passed. Tier 2: drops cache entry on TTL. Canvas-state retains only the metadata, not the bulk content |
@@ -874,7 +874,7 @@ Every primitive optionally carries these:
 | `realtime-output` | boolean | Tier 1 may render at 60fps from local state |
 | `frame-precise-time` | `{unit: 'frame'\|'sample'\|'ms', value: number}` (required when present) | Editor-grade time precision |
 
-**Spec format**: JSON tree, delivered as Anthropic tool-use argument (`canvas_render(tree)` or `canvas_patch(patches)`). Forced schema = reliable LLM output. Schema-versioned (see "UI Standard Versioning").
+**Spec format**: JSON tree, delivered as Anthropic tool-use argument (`canvas_render(tree)` or `canvas_patch(patches)`). Forced schema = reliable model output. Schema-versioned (see "UI Standard Versioning").
 
 **Extension process for new primitives**: maintained by idaria/idaria UI developers, bound to a `idaria-canvas-protocol` minor version increment, dropped via RFC + PR. Documented from day one.
 
@@ -882,7 +882,7 @@ Every primitive optionally carries these:
 
 ## Local Operations Catalog (Tier 1 Client)
 
-Tier 1 declares a catalog of operations it implements natively — deterministic, instant, no LLM needed. Tier 2 reads the catalog at capability handshake and routes actions accordingly.
+Tier 1 declares a catalog of operations it implements natively — deterministic, instant, no model needed. Tier 2 reads the catalog at capability handshake and routes actions accordingly.
 
 **v1.0 baseline catalog** (Host App must implement). Each entry has an `effect` class:
 
@@ -969,18 +969,18 @@ The Host App may also send `canvas-deactivate` (`{type: "canvas-deactivate", eff
 
 | Id | Scope | Source |
 |---|---|---|
-| `tenantId` | Per idaria deployment | Server config; propagated into `IncomingTurn.tenantId` (additive SDK change); defaults to `"default"` |
+| `tenantId` | Per idaria instance | Server config; propagated into `IncomingTurn.tenantId` (additive SDK change); defaults to `"default"` |
 | `userId` | Across channels for the same human (best effort today; cross-channel merging on idaria Slice-2.5 roadmap) | Channel auth → `IncomingTurn.userRef` |
 | `conversationId` | Per channel-level chat thread | Channel-native |
 | `canvasSessionId` | Per persistent canvas surface | Tier-2 generated, stable across reconnects, persists across Host App restarts |
 | `canvasOwnership` | Per canvas — who owns / has access | Opaque structure; v1 always `{kind: "single-user", userId}`; v2+ can extend to `{kind: "group", groupId, members: userId[]}` without breaking the wire format |
-| `contextKey` | **Bound per canvas**: each `canvasSessionId` stores its own `contextKey` in canvas state, persisted across restores. Distinct canvases may run in different contexts simultaneously | Initially user-named or agent-inferred from conversation; mutable per turn |
+| `contextKey` | **Bound per canvas**: each `canvasSessionId` stores its own `contextKey` in canvas state, persisted across restores. Distinct canvases may run in different contexts simultaneously | Initially user-named or agent-inferred from the chat; mutable per turn |
 
 **Scoping rules:**
 
-- User preferences: `memory://ui-prefs/<tenantId>/<userId>/<contextKey>` — **context-aware**. Anchored at `<contextKey>="default"`; agent infers context switches from conversation ("Now I'm working on project Q1 Closing") or per-canvas convention.
+- User preferences: `memory://ui-prefs/<tenantId>/<userId>/<contextKey>` — **context-aware**. Anchored at `<contextKey>="default"`; agent infers context switches from the chat ("Now I'm working on project Q1 Closing") or per-canvas convention.
 - Canvas state: `memory://canvas-state/<tenantId>/<canvasSessionId>`
-- Cross-channel conversation memory: provided by idaria core via `crossChannelConversationMemory@1` capability — depends on idaria core (see "Cross-Channel" below).
+- Cross-channel chat memory: provided by the idaria kernel via `crossChannelConversationMemory@1` capability — depends on the idaria kernel (see "Cross-Channel" below).
 
 **SDK change**: add `tenantId?: string` to `IncomingTurn` (`incoming.ts:6-19`), additive.
 
@@ -992,9 +992,9 @@ The Host App may also send `canvas-deactivate` (`{type: "canvas-deactivate", eff
 
 **Requirement**: a user researching on Telegram during the morning commute and continuing in idaria UI at the office must have their canvas materialise the prior context seamlessly. This is a quality-of-life must-have.
 
-**Dependency**: this requires a `crossChannelConversationMemory@1` capability in idaria core — a durable, user-scoped conversation memory accessible to any channel/orchestrator. Today's `ConversationHistory` is channel-local, in-memory, 10 turns / 2h TTL (`inMemoryConversationHistory.ts`) — insufficient.
+**Dependency**: this requires a `crossChannelConversationMemory@1` capability in the idaria kernel — a durable, user-scoped chat memory accessible to any channel/agent runtime. Today's `ConversationHistory` is channel-local, in-memory, 10 turns / 2h TTL (`inMemoryConversationHistory.ts`) — insufficient.
 
-**Resolution path**: separate concept/PR-stream against `byte5ai/idaria` main, owned by an agent task outside this repo. The idaria UI orchestrator (`requires: ["crossChannelConversationMemory@1"]`) loads from this capability at the start of each turn.
+**Resolution path**: separate concept/PR-stream against `byte5ai/idaria` main, owned by an agent task outside this repo. The presentation helper (`idaria-ui-orchestrator`, `requires: ["crossChannelConversationMemory@1"]`) loads from this capability at the start of each turn.
 
 **This concept does not specify the idaria core change.** It marks the dependency and assumes the capability exists by the time idaria UI ships.
 
@@ -1006,7 +1006,7 @@ The Host App may also send `canvas-deactivate` (`{type: "canvas-deactivate", eff
 |---|---|
 | Any tool can emit a canvas sentinel; extractor today sees only content + error | SDK change: extractor receives **origin metadata** `{toolName, pluginId, declaredCapabilities}`. New extractors (`_pendingCanvasTree`, `_pendingStructuredPayload`) reject sentinels whose origin lacks the canvas-output capability. Existing sentinels unchanged |
 | `dataRef` could leak cross-session | HMAC-signed: `HMAC(serverSecret, tenantId ‖ userId ‖ canvasSessionId ‖ dataRefBody ‖ expiryEpoch)`. Server endpoint re-validates signature, scope, expiry |
-| LLM-injected `action` payloads could trick Tier 2 | Action types whitelisted per-primitive in schema; unknown types dropped. Handlers map to declared semantic operations only |
+| model-injected `action` payloads could trick Tier 2 | Action types whitelisted per-primitive in schema; unknown types dropped. Handlers map to declared semantic operations only |
 | Renderer rendering arbitrary JSON | Whitelist parser at Tier 1: unknown primitive type → reject. Unknown trait → reject or strip |
 | `surface_local_action` could trigger arbitrary local code | Operations catalog is closed: only catalog-listed operations execute. Unknown op → `surface_error` |
 | External-effect actions (email send, file delete, payment, …) fired without user awareness | **Action-effect classification** (see below) makes external-effect intent declarable; Tier 2 enforces a confirmation modal before invoking such a tool |
@@ -1131,7 +1131,7 @@ The handshake is the **first message exchange** after WebSocket-open. It is serv
 | Add `suggestedActions?` property to the container primitive schema with `id`/`label`/`effect`/`target`/`validUntilRevision?`/`validWhileDataRefs?`/`prompt?` shape | idaria-canvas-protocol primitive schema (this repo) | schema addition |
 | Add stable-ID requirement to data-carrying primitives: `rowKey`, `itemKey`, `pointKey`, `bufferContentHash`, `textRangeAnchor` (hard requirement, not optional) | idaria-canvas-protocol primitive schema (this repo) | schema addition |
 | Add per-field/per-container mutability capabilities (`editable: true/false` + `type/min/max/pattern/enum`, `canAddItems`, `canRemoveItems`, `canReorder`) to data-carrying primitives | idaria-canvas-protocol primitive schema (this repo) | schema addition |
-| Add `_pendingMutation:{…}` sentinel for Class-D optimistic updates (client → orchestrator) | `orchestrator.ts:514-590` extractor + `harness-channel-sdk/src/incoming.ts` correlation field | new sentinel + parser |
+| Add `_pendingMutation:{…}` sentinel for Class-D optimistic updates (client → agent runtime) | `orchestrator.ts:514-590` extractor + `harness-channel-sdk/src/incoming.ts` correlation field | new sentinel + parser |
 | Add `surface_mutation_resolved` event to `ChatStreamEvent` union — resolution of a Class-D mutation by `mutationId` with status (success / modified / rejected / invalid / conflict); reserves `originAuthor` / `originSession` for v2 multi-user provenance | `harness-channel-sdk/src/chatAgent.ts:374-500` | one new discriminated member |
 | Define `TargetRef` as canonical discriminated union (eight variants) — shared type used by beam target fields, `_pendingMutation.target`, `surface_local_action.target`, and `suggestedActions.target` | `plugin-api/src/` (new shared type) | one type + cross-doc refactor |
 | Type `basedOnRevision` consistently as `RevisionId` (opaque, equality-only) everywhere it appears — `surface_patch`, `surface_action_result`, `_pendingMutation` | `harness-channel-sdk/src/chatAgent.ts:374-500` + sentinel parser | small refactor |
@@ -1150,7 +1150,7 @@ The handshake is the **first message exchange** after WebSocket-open. It is serv
 
 | Required capability | Why | Status |
 |---|---|---|
-| `crossChannelConversationMemory@1` | Cross-channel state continuity (Telegram → idaria UI seamless) | Out of scope for this repo; tracked as idaria-core RFC/PR-stream |
+| `crossChannelConversationMemory@1` | Cross-channel state continuity (Telegram → idaria UI seamless) | Out of scope for this repo; tracked as idaria kernel RFC/PR-stream |
 
 ---
 
@@ -1159,10 +1159,10 @@ The handshake is the **first message exchange** after WebSocket-open. It is serv
 | Layer | Lives in | Backed by | Concurrency |
 |---|---|---|---|
 | **Active canvas state** (tree, style tokens, pending dataRefs, current `treeRevision`) — **not selections** (those are client view-state, see Authority Model) | Tier 2 | `memoryStore@1`, namespace `canvas-state/<tenantId>/<canvasSessionId>` | Tier-2 per-session mutex (single-writer model, v1). v2+ shared canvases require CRDT-capable store or leader election — store-backend swap, no wire-format change |
-| **Data refs** (bulk rows behind `dataRef`) | Tier 2 datastore | thin scoped store inside the orchestrator plugin, signed-token addressable | Append-only with TTL |
+| **Data refs** (bulk rows behind `dataRef`) | Tier 2 datastore | thin scoped store inside the `idaria-ui-orchestrator` plugin, signed-token addressable | Append-only with TTL |
 | **Render detail** (scroll, hover, accordion, unsubmitted inputs, brush buffer, audio cursor) | Tier 1 client, in memory | not persisted, lost on app close (acceptable) | single-client |
 | **User preferences** | `memoryStore@1`, namespace `ui-prefs/<tenantId>/<userId>/<contextKey>` | filesystem-backed; **context-aware** | low-frequency, same per-user mutex pattern |
-| **Cross-channel conversation memory** | idaria core (`crossChannelConversationMemory@1`) | depends on idaria core | provided by core |
+| **Cross-channel chat memory** | idaria kernel (`crossChannelConversationMemory@1`) | depends on the idaria kernel | provided by the kernel |
 
 **Editor-class state** (canvas-region buffer, timeline audio/video, vector-path geometry) lives in Tier 1 client render-detail layer. Tier 2 holds metadata + dataRefs to the underlying media files, not the pixel/sample data itself.
 
@@ -1184,7 +1184,7 @@ One smoke test per existing channel proves clean ignore. Migration risk negligib
 
 ## Forward Compatibility: Shared Canvases (v2+)
 
-A planned future capability: multiple users collaborating on the same canvas, conceptually parallel to a Teams group. idaria core already supports group conversations where memory entries are scoped to all users present at creation time; idaria UI should be able to ride on that.
+A planned future capability: multiple users collaborating on the same canvas, conceptually parallel to a Teams group. The idaria kernel already supports group chats where memory entries are scoped to all users present at creation time; idaria UI should be able to ride on that.
 
 **Not in scope for v1.** Not built, not implemented. But the v1 architecture has to leave room for it — refactors of identity, state, and event semantics are expensive once production users are on the system.
 
@@ -1195,7 +1195,7 @@ A planned future capability: multiple users collaborating on the same canvas, co
 | `canvasOwnership` as opaque structure (v1: `{kind: "single-user", userId}`) | Extends to `{kind: "group", groupId, members: userId[]}` without breaking the identity scheme |
 | `treeRevision` specified as opaque identifier (v1: integer) | Wire format unchanged when the implementation moves to Lamport clocks / CRDT op-ids |
 | Channel plugin as fan-out point | v2 multi-cast to all connected members is a channel-implementation detail, not a protocol change |
-| Memory-Scoping delegated to idaria core (we consume `memoryStore@1` / `crossChannelConversationMemory@1`) | Group memory comes for free when core delivers group-scope on those capabilities |
+| Memory-Scoping delegated to the idaria kernel (we consume `memoryStore@1` / `crossChannelConversationMemory@1`) | Group memory comes for free when the kernel delivers group-scope on those capabilities |
 | Single-instance Tier-2 assumption explicitly documented as v1 constraint | Multi-instance / CRDT store is a backend swap, expected, not a surprise |
 | Reserved future event family `presence_*` (separate from `surface_*`) | Awareness data (cursor positions, "X is editing this widget", selection highlights) lands in its own stream without overloading the tree-state events |
 | Local operations catalog routes through Tier 2 (not Tier 1 client direct) | Tier 2 stays the conflict-arbitration point when multiple members trigger operations simultaneously |
@@ -1256,12 +1256,12 @@ workstream.
 
 ## Riskiest Assumptions
 
-1. **Top-tier and fast LLMs can reliably emit valid primitive trees as tool-use JSON.** Likely yes for Sonnet/Opus; unproven for Haiku-class on UI-tree synthesis (idaria uses Haiku only as classifier today). Mitigation: `ui_orchestrator_model` configurable; spike with Haiku first, fall back to Sonnet if reliability below threshold.
+1. **Top-tier and fast models can reliably emit valid primitive trees as tool-use JSON.** Likely yes for Sonnet/Opus; unproven for Haiku-class on UI-tree synthesis (idaria uses Haiku only as classifier today). Mitigation: `ui_orchestrator_model` configurable; spike with Haiku first, fall back to Sonnet if reliability below threshold.
 2. **The 24 primitives + traits + local-ops catalog are expressive enough for v1's range** (data aggregation + media + basic editor workloads). Provable only after real sessions. Mitigation: protocol-versioned addition process.
 3. **The Tier-1 local operations catalog is comprehensive enough that editor workloads don't constantly fall back to Tier 3.** A Photoshop-like brush stroke must not hit the server. We assume the v1.0 baseline catalog covers the common cases; AI-driven operations and external-service calls remain Tier 3 as designed.
 4. **Per-session mutex in Tier 2 is enough for production concurrency.** True as long as Tier 2 runs single-instance per deployment. Multi-instance Tier 2 requires CAS-capable store or leader election — out of v1 scope, architecture allows the swap.
 5. **HMAC-signed `dataRef` with rotating server secret is operationally manageable.** Standard pattern; spike must validate the rotation procedure.
-6. **`crossChannelConversationMemory@1` will be delivered by idaria core in time.** Outside this repo's control. If it slips, idaria UI can ship with per-channel context only (degraded experience) until the core capability lands.
+6. **`crossChannelConversationMemory@1` will be delivered by the idaria kernel in time.** Outside this repo's control. If it slips, idaria UI can ship with per-channel context only (degraded experience) until the kernel capability lands.
 7. **Composition-idiom library is sufficient to give era-style requests visible value** without dynamic skinning. Empirically falsifiable; if users reject "Norton Commander-as-layout-only", dynamic skinning becomes a v2 addition (reversible).
 
 ---

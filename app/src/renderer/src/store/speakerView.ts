@@ -61,7 +61,7 @@ export function initialsOf(name: string): string {
  *
  * Two wire shapes are read: the canvas channel's camelCase entry (`id`,
  * `displayName`, `description`, `avatarUrl`) and the kernel's directory entry
- * (`id`, `slug`, `display_name`, `short_description`, `avatar_url`, `archetype`).
+ * (`id`, `slug`, `display_name`, `short_description`, `avatar_url`, `blueprint`).
  * `agentId` of a turn is the entry's `id`. Only a kernel that predates the
  * `id` in the directory sends none; the slug (unique) then names the agent, so
  * a turn still addresses exactly this one.
@@ -80,14 +80,14 @@ export function agentDirectoryView(raw: unknown): AgentDirectoryEntry[] {
     seen.add(id);
     const avatarUrl = text(e['avatarUrl'], MAX_URL) ?? text(e['avatar_url'], MAX_URL);
     const description = text(e['description'], MAX_TEXT) ?? text(e['short_description'], MAX_TEXT);
-    const archetype = text(e['archetype'], MAX_ID);
+    const blueprint = text(e['blueprint'], MAX_ID);
     out.push({
       id,
       slug,
       displayName,
       ...(avatarUrl !== undefined ? { avatarUrl } : {}),
       ...(description !== undefined ? { description } : {}),
-      ...(archetype !== undefined ? { archetype } : {}),
+      ...(blueprint !== undefined ? { blueprint } : {}),
     });
     if (out.length >= MAX_AGENTS) break;
   }

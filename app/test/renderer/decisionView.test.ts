@@ -13,9 +13,9 @@ const ANSWERED = {
   direct: true,
   answered: true,
   steps: [
-    { task: 'fast-path.gate', choice: 'data', confidence: 0.95, ms: 210 },
-    { task: 'fast-path.source', choice: 'tool:odoo_query', confidence: 0.9, ms: 190 },
-    { task: 'fast-path.direct-plan', choice: 'plan:p1', confidence: 0.92, ms: 180 },
+    { task: 'fast-lane.gate', choice: 'data', confidence: 0.95, ms: 210 },
+    { task: 'fast-lane.source', choice: 'tool:odoo_query', confidence: 0.9, ms: 190 },
+    { task: 'fast-lane.direct-plan', choice: 'plan:p1', confidence: 0.92, ms: 180 },
     { task: 'canvas.layout', choice: 'chart_bar', confidence: 0.81, ms: 160 },
   ],
   ui: { skeleton: 'plan', layout: 'bar' },
@@ -26,7 +26,7 @@ describe('decisionView', () => {
     const v = decisionView(ANSWERED);
     expect(v?.provider).toBe('Jev');
     expect(v?.tone).toBe('answered');
-    expect(v?.headline).toBe('ohne LLM beantwortet · Balkendiagramm');
+    expect(v?.headline).toBe('ohne Modell beantwortet · Balkendiagramm');
     expect(v?.lines.map((l) => [l.label, l.value, l.confidencePct])).toEqual([
       ['Gate', 'Daten, kein Sprachmodell nötig', 95],
       ['Datenquelle', 'odoo_query', 90],
@@ -41,7 +41,7 @@ describe('decisionView', () => {
     const simple = decisionView({ provider: 'jev', verdict: 'model', route: 'simple', confidence: 0.9, ms: 200, ui: { skeleton: 'simple' } });
     expect(simple?.headline).toBe('Sprachmodell · einfach');
     expect(simple?.tone).toBe('model');
-    const unsure = decisionView({ provider: 'jev', verdict: 'model', confidence: 0.4, ms: 200, fallback: true, steps: [{ task: 'fast-path.gate', choice: 'model_complex', confidence: 0.4, ms: 200 }], ui: { skeleton: 'composer' } });
+    const unsure = decisionView({ provider: 'jev', verdict: 'model', confidence: 0.4, ms: 200, fallback: true, steps: [{ task: 'fast-lane.gate', choice: 'model_complex', confidence: 0.4, ms: 200 }], ui: { skeleton: 'composer' } });
     expect(unsure?.tone).toBe('fallback');
     expect(unsure?.saved).toBeUndefined();
   });
@@ -51,10 +51,10 @@ describe('decisionView', () => {
       ...ANSWERED,
       direct: undefined,
       steps: [
-        { task: 'fast-path.turn-gate.data', choice: 'yes', confidence: 0.93, ms: 180 },
-        { task: 'fast-path.turn-gate.complex', choice: 'no', confidence: 0.8, ms: 180 },
-        { task: 'fast-path.turn-gate.source', choice: 'tool:odoo_query', confidence: 0.95, ms: 180 },
-        { task: 'fast-path.turn-gate.slot', choice: 'value', confidence: 0.9, ms: 180 },
+        { task: 'fast-lane.turn-gate.data', choice: 'yes', confidence: 0.93, ms: 180 },
+        { task: 'fast-lane.turn-gate.complex', choice: 'no', confidence: 0.8, ms: 180 },
+        { task: 'fast-lane.turn-gate.source', choice: 'tool:odoo_query', confidence: 0.95, ms: 180 },
+        { task: 'fast-lane.turn-gate.slot', choice: 'value', confidence: 0.9, ms: 180 },
       ],
     });
     expect(v?.lines.slice(0, 4).map((l) => [l.label, l.value])).toEqual([
@@ -67,7 +67,7 @@ describe('decisionView', () => {
 
   it('a chosen chart the rows did not fit: the shown table and why', () => {
     const v = decisionView({ ...ANSWERED, ui: { skeleton: 'plan', layout: 'table' } });
-    expect(v?.headline).toBe('ohne LLM beantwortet');
+    expect(v?.headline).toBe('ohne Modell beantwortet');
     expect(v?.lines.at(-1)).toEqual({ label: 'Gezeigt', value: 'Tabelle – die Zeilen passen nicht in ein Diagramm' });
   });
 
@@ -82,7 +82,7 @@ describe('decisionView', () => {
       steps: [{ task: 'canvas.detail-tool', choice: 'tool:get_issue', confidence: 0.93, ms: 160 }],
     });
     expect(v?.lines[0]).toEqual({ label: 'Detail-Abfrage', value: 'get_issue', confidencePct: 93, ms: 160 });
-    expect(v?.headline).toBe('ohne LLM beantwortet');
+    expect(v?.headline).toBe('ohne Modell beantwortet');
   });
 
   it('an older server without steps still gets its gate line', () => {

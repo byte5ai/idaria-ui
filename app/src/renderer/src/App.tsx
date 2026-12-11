@@ -841,7 +841,7 @@ export function App() {
   const rejectWithoutAgent = () =>
     setCanvas((c) => ({
       ...c,
-      systemNotice: localSystemNotice('no_agent', 'Wähle zuerst einen Agenten für dieses Gespräch.'),
+      systemNotice: localSystemNotice('no_agent', 'Wähle zuerst einen Agenten für diesen Chat.'),
     }));
 
   // a canvas without an agent yet asks the server who is available whenever
@@ -1287,7 +1287,7 @@ export function App() {
                 displayName={agent.displayName}
                 avatarUrl={agent.avatarUrl}
                 serverUrl={serverUrl}
-                title={`Dieses Gespräch führst du mit ${agent.displayName}. Für einen anderen Agenten: neuer Canvas.`}
+                title={`Diesen Chat führst du mit ${agent.displayName}. Für einen anderen Agenten: neuer Canvas.`}
               />
             ) : null;
           }}
@@ -1309,7 +1309,7 @@ export function App() {
           style={{ left: rowMenu.x, top: rowMenu.y }}
           onClick={(e) => e.stopPropagation()}
         >
-          {/* always offered: a server with LLM-free row details answers it
+          {/* always offered: a server with model-free row details answers it
               from the table's recorded query in well under a second */}
           <button className="lume-row-menu-item" onClick={() => showRowDetails(rowMenu)}>
             Details anzeigen
@@ -1334,7 +1334,7 @@ export function App() {
               // fires immediately — prompt + the clicked row spelled out, so the
               // agent never has to disambiguate (no confirm round-trip).
               // The structured twin lets a server that registered a recipe
-              // variant for this action run it LLM-free against the live tree;
+              // variant for this action run it model-free against the live tree;
               // older servers ignore it and read the text as before.
               onClick={() =>
                 submitBeam(

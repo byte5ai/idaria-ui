@@ -284,8 +284,8 @@ function renderNode(node: PrimitiveJson, ctx: Omit<Props, 'node' | 'root'>, root
                       <span
                         className="lume-guard-badge"
                         role="img"
-                        aria-label="Durch den Privacy Guard geschützt — nie an ein LLM übermittelt"
-                        title="Privacy Guard: diese Werte wurden serverseitig aufgelöst und nie an ein LLM übermittelt"
+                        aria-label="Durch den Privacy Shield geschützt — nie an ein Modell übermittelt"
+                        title="Privacy Shield: diese Werte wurden serverseitig aufgelöst und nie an ein Modell übermittelt"
                       >
                         <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false">
                           <path
