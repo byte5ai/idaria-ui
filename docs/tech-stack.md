@@ -37,7 +37,7 @@ Discriminating constraints are marked **★**.
 | 4 | **★** Single Host App instance, N canvases per instance; fullscreen *or* windowed mode (Win-3-in-DOS analogy = fully overlays host OS) | Requires native OS window management. **Hard exclusion for PWA**: browser-mediated Fullscreen API cannot overlay the OS; no real "fullscreen workspace" semantics. |
 | 5 | WebSocket to `idaria-ui-channel`, JSON-tree wire format, schema-validate every incoming tree against the primitive whitelist | Trivial in all candidates. Not a discriminator. |
 | 6 | Whitelist parser, no eval of arbitrary content, HMAC-signed `DataRef` tokens, sandbox for agent-generated specs | Argues against any stack that encourages dynamic-eval rendering. Strong fit for IPC-isolated frameworks (Tauri commands, Electron `contextBridge`). HMAC: any runtime. |
-| 7 | **★** Self-hostable idaria core → direct-download desktop app, code-signing, auto-update (not App-Store-mandatory) | Needs a mature bundler + updater + signing/notarization toolchain. Eliminates frameworks where this is hand-rolled. |
+| 7 | **★** Self-hostable idaria kernel → direct-download desktop app, code-signing, auto-update (not App-Store-mandatory) | Needs a mature bundler + updater + signing/notarization toolchain. Eliminates frameworks where this is hand-rolled. |
 | 8 | **★** OS tier prioritisation: macOS first; Windows next; Linux power-user subset | Cross-platform consistency is needed but not extreme — Linux can be "best effort". macOS-first means the stack must shine on macOS specifically. |
 | 9 | Forward-compat: shared canvases (v2+) multi-user, `presence_*` events, CRDT-store backend swap | Almost entirely server-side per concept § Forward-Compatibility. Channel plugin is the fan-out point. **Not a tech-stack discriminator.** |
 | 10 | Bottleneck must be the model (Claude Mythos, GPT-6, real-time models) — not the UI | Demands streaming-friendly rendering and headroom in the render loop. Subsumed by (3). |
@@ -66,7 +66,7 @@ Legend: ✅ strong fit · 🟡 workable with caveats · ⚠️ significant risk 
 
 | Requirement | Electron | Tauri | Native | PWA |
 |---|---|---|---|---|
-| **P — Project context**: fit with idaria core (`byte5ai/idaria`) TS/Node monorepo, direct `@idaria/channel-sdk` import, shared type graph | ✅ native (TS↔TS) | ⚠️ Rust core cannot import TS; SDK types must be duplicated, generated, or sidestepped | ⚠️ same problem, 3× | ✅ TS↔TS, but PWA excluded on other grounds |
+| **P — Project context**: fit with the idaria kernel (`byte5ai/idaria`) TS/Node monorepo, direct `@idaria/channel-sdk` import, shared type graph | ✅ native (TS↔TS) | ⚠️ Rust core cannot import TS; SDK types must be duplicated, generated, or sidestepped | ⚠️ same problem, 3× | ✅ TS↔TS, but PWA excluded on other grounds |
 | 1 — primitive rendering / composition idioms | ✅ | ✅ | 🟡 (3× impl) | ✅ |
 | 2 — editor primitives (16-bit canvas, WebCodecs, WebGPU, OffscreenCanvas) | ✅ identical Chromium APIs | ⚠️ WKWebView lags Chromium on WebGPU, WebCodecs partial, 16-bit canvas spotty | ✅ direct native APIs | ⚠️ same divergence as Tauri, plus browser-sandbox limits |
 | 3 — Class A <16ms render loop separated from IPC | ✅ renderer/main split, OffscreenCanvas + Workers proven | ✅ Rust async + WebView main thread split, plus OffscreenCanvas in the WebView | ✅ trivial | 🟡 doable, less OS-level priority control |
@@ -107,11 +107,11 @@ Legend: ✅ strong fit · 🟡 workable with caveats · ⚠️ significant risk 
 ### Use **Electron** for the v1 Host App.
 
 Two arguments carry the recommendation. The first dominates if idaria UI is
-maintained by the same team as idaria core, which is the planned reality.
+maintained by the same team as the idaria kernel, which is the planned reality.
 
-### 1. Type-system continuity with idaria core (decisive)
+### 1. Type-system continuity with the idaria kernel (decisive)
 
-idaria core is a TypeScript / Node ≥ 20 / npm monorepo (`byte5ai/idaria/middleware/packages/`):
+The idaria kernel is a TypeScript / Node ≥ 20 / npm monorepo (`byte5ai/idaria/kernel/packages/`):
 `@idaria/channel-sdk`, `@idaria/plugin-api`, `harness-orchestrator`,
 twenty-odd plugin packages — all TypeScript, all ES modules, all built with
 `tsc`. Every channel plugin (Teams, Slack, Telegram, …) imports the same
@@ -190,7 +190,7 @@ workloads** is the next-strongest technical argument:
 
 ### Repo-shape implication
 
-Since idaria UI is maintained by the idaria core team, the natural shape is
+Since idaria UI is maintained by the idaria kernel team, the natural shape is
 either:
 
 - a sibling repo (`byte5ai/idaria-ui`, current setup) that imports
@@ -221,11 +221,11 @@ The recommendation **flips away from Electron** only under conjunctions of
 the following — single conditions are insufficient given the
 type-continuity argument:
 
-- idaria core itself rewrites to Rust (or a non-TS language). Then
+- The idaria kernel itself rewrites to Rust (or a non-TS language). Then
   type-continuity stops favouring Electron and the secondary engine-parity
   argument moves into first position. Not on any roadmap.
 - The Host App is forked off into a separately maintained codebase by a
-  different team. Then "fit with idaria core" stops being a constraint and
+  different team. Then "fit with the idaria kernel" stops being a constraint and
   the choice is decided on engine-parity + bundle size alone.
 - Bundle-size becomes a hard distribution gate (corporate deploy policies,
   embedded contexts) **and** the editor catalog is descoped from v1 (so
@@ -274,7 +274,7 @@ rewrite would be:
 
 **The new cost a Tauri move would add: SDK-type duplication.** If
 `@idaria/channel-sdk` continues to evolve (and it must — the concept lists
-nine SDK changes against idaria core), every change requires a Rust-side
+nine SDK changes against the idaria kernel), every change requires a Rust-side
 mirror or a generation step. The "rewrite is mechanical" statement holds
 for the shell, but the type bridge becomes a permanent maintenance
 liability.

@@ -27,7 +27,7 @@ UI work is split across two orthogonal dimensions:
 - **Tier** = latency/model-load class (1 = none/instant, 2 = small/fast, 3 = full/long-running).
 - **Side** = where it runs (Client = user's machine; Server = idaria kernel instance).
 
-| | **Client** (user's machine) | **Server** (idaria core) |
+| | **Client** (user's machine) | **Server** (idaria kernel) |
 |---|---|---|
 | **Tier 1 — Surface** *(deterministic, no model, instant)* | **Canvas Host App** (idaria UI)<br>• renders primitive tree<br>• holds local state (selections, scroll, drag, brush buffer, …)<br>• **local operations catalog** (brush, blur, curves, audio-trim, video-cut, …)<br>• schema-validate + style-normalise | **`idaria-ui-channel`** *(kind: channel)*<br>• WebSocket endpoint + auth<br>• `IncomingTurn` forming<br>• stream forwarding<br>• no model logic |
 | **Tier 2 — Presentation helper of the agent** *(small/fast model, sub-second)* | — | **`idaria-ui-orchestrator`** *(kind: system-function)*<br>• resolves the canvas's agent envelope first, without a model; runs inside it, parallel to the agent<br>• UI Skill (composition-idiom library)<br>• Haiku-class model (configurable)<br>• primitive selection + composition<br>• action routing (local Tier-1 vs Tier-3)<br>• canvas-state + user-prefs store<br>• per-session turn serialisation |
@@ -231,12 +231,12 @@ The desktop application. **Electron** for v1 — full reasoning, candidate compa
 
 ### Server: `idaria-ui-channel` (kind: channel)
 
-Thin server-side counterpart to the Host App. Server-hosted plugin under `middleware/packages/idaria-ui-channel/`, manifested as `kind: channel` with `capabilities: [text, canvas]`, `dispatchService: "canvasChatAgent@1"`.
+Thin server-side counterpart to the Host App. Server-hosted plugin (shipped from `byte5ai/idaria-ui-support`), manifested as `kind: channel` with `capabilities: [text, canvas]`, `dispatchService: "canvasChatAgent@1"`.
 
 **Responsibilities:**
 
 - Host the WebSocket endpoint the Host App connects to.
-- Authenticate the user (reuses idaria core auth — local + OIDC).
+- Authenticate the user (reuses the idaria kernel's auth — local + OIDC).
 - Form `IncomingTurn` from client events (`channelId`, `tenantId`, `userId`, `conversationId`, `canvasSessionId`, payload).
 - Forward the stream of surface events from Tier 2 back to the client. No transformation, no model, no domain logic.
 - Carry the canvas's agent: `turn.agentId` → `IncomingTurn.metadata.agentId`; stamp every outgoing message with the speaker the kernel's routing decision names; answer the agent directory (`agents`). It never chooses an agent. See [Agents on the canvas](#agents-on-the-canvas).
@@ -307,7 +307,7 @@ Before any Tier-3 call, Tier 2 checks the cache. If the data is present and unex
 
 ### Helper cancellation (best-effort)
 
-When the user changes direction mid-flight (Walkthrough 4 step 9: "actually focus on their AI strategy first"), Tier 2 marks already-dispatched Tier-3 calls as obsolete. v1 uses **soft cancellation**: the Tier-3 call runs to completion (idaria's tool API has no hard-cancel), but its return is dropped without state mutation and without patch emission. Tier 2 logs the cancellation for observability. Hard cancellation is a v2+ topic that depends on idaria-core support.
+When the user changes direction mid-flight (Walkthrough 4 step 9: "actually focus on their AI strategy first"), Tier 2 marks already-dispatched Tier-3 calls as obsolete. v1 uses **soft cancellation**: the Tier-3 call runs to completion (idaria's tool API has no hard-cancel), but its return is dropped without state mutation and without patch emission. Tier 2 logs the cancellation for observability. Hard cancellation is a v2+ topic that depends on kernel support.
 
 ### The UI Skill
 
@@ -988,7 +988,7 @@ The Host App may also send `canvas-deactivate` (`{type: "canvas-deactivate", eff
 
 ---
 
-## Cross-Channel — Depends on idaria core
+## Cross-Channel — Depends on the idaria kernel
 
 **Requirement**: a user researching on Telegram during the morning commute and continuing in idaria UI at the office must have their canvas materialise the prior context seamlessly. This is a quality-of-life must-have.
 
@@ -996,7 +996,7 @@ The Host App may also send `canvas-deactivate` (`{type: "canvas-deactivate", eff
 
 **Resolution path**: separate concept/PR-stream against `byte5ai/idaria` main, owned by an agent task outside this repo. The presentation helper (`idaria-ui-orchestrator`, `requires: ["crossChannelConversationMemory@1"]`) loads from this capability at the start of each turn.
 
-**This concept does not specify the idaria core change.** It marks the dependency and assumes the capability exists by the time idaria UI ships.
+**This concept does not specify the kernel change.** It marks the dependency and assumes the capability exists by the time idaria UI ships.
 
 ---
 
@@ -1146,7 +1146,7 @@ The handshake is the **first message exchange** after WebSocket-open. It is serv
 | Document `canvas-output` tool capability declaration | `admin-v1.ts` permissions block | one entry |
 | Document HMAC `dataRef` signing scheme + server-secret rotation | new doc + server middleware spec | doc + middleware in spike |
 
-**Depends on idaria core (separate work-stream):**
+**Depends on the idaria kernel (separate work-stream):**
 
 | Required capability | Why | Status |
 |---|---|---|
@@ -1204,7 +1204,7 @@ A planned future capability: multiple users collaborating on the same canvas, co
 
 - **Conflict resolution strategy**: CRDT (Figma-style), operational transformation (Google-Docs-style), or pessimistic locking (Miro-style per-element locks). Selection follows a survey of the field at v2 spike time, not now.
 - **Awareness UX**: cursor rendering, presence indicators, "X is editing this widget" affordances. UX work, follows once the data model is set.
-- **Permissions model**: view / comment / edit / admin per member. Depends on idaria core's group model — we consume what core provides.
+- **Permissions model**: view / comment / edit / admin per member. Depends on the idaria kernel's group model — we consume what the kernel provides.
 - **Branching / forking** of a shared canvas (e.g. "experiment offline, merge back"). Open question, likely v3+.
 
 ### Things v1 must NOT do that would block v2
