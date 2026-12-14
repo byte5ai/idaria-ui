@@ -30,7 +30,7 @@ UI work is split across two orthogonal dimensions:
 | | **Client** (user's machine) | **Server** (idaria core) |
 |---|---|---|
 | **Tier 1 — Surface** *(deterministic, no model, instant)* | **Canvas Host App** (idaria UI)<br>• renders primitive tree<br>• holds local state (selections, scroll, drag, brush buffer, …)<br>• **local operations catalog** (brush, blur, curves, audio-trim, video-cut, …)<br>• schema-validate + style-normalise | **`idaria-ui-channel`** *(kind: channel)*<br>• WebSocket endpoint + auth<br>• `IncomingTurn` forming<br>• stream forwarding<br>• no model logic |
-| **Tier 2 — Presentation helper of the agent** *(small/fast model, sub-second)* | — | **`idaria-ui-orchestrator`** *(kind: system-module)*<br>• resolves the canvas's agent envelope first, without a model; runs inside it, parallel to the agent<br>• UI Skill (composition-idiom library)<br>• Haiku-class model (configurable)<br>• primitive selection + composition<br>• action routing (local Tier-1 vs Tier-3)<br>• canvas-state + user-prefs store<br>• per-session turn serialisation |
+| **Tier 2 — Presentation helper of the agent** *(small/fast model, sub-second)* | — | **`idaria-ui-orchestrator`** *(kind: system-function)*<br>• resolves the canvas's agent envelope first, without a model; runs inside it, parallel to the agent<br>• UI Skill (composition-idiom library)<br>• Haiku-class model (configurable)<br>• primitive selection + composition<br>• action routing (local Tier-1 vs Tier-3)<br>• canvas-state + user-prefs store<br>• per-session turn serialisation |
 | **Tier 3 — Content / Tools** *(heavy model + slow tools OK)* | — | **The selected agent** and the capabilities it is given *(plugins of kind: agent / tool / integration)*<br>• Sonnet, Opus, GPT, Gemini, …<br>• Jira, ERP, HR, AI-background-removal, …<br>• long-running operations |
 
 ```mermaid
@@ -43,7 +43,7 @@ flowchart TB
   end
 
   subgraph T2["Tier 2 — Presentation helper of the agent · fast model · sub-second"]
-    ORCH["<b>Server only</b><br/>idaria-ui-orchestrator<br/><i>kind: system-module</i><br/>runs in the agent's envelope<br/>UI Skill · Haiku-class model<br/>primitive selection + composition<br/>canvas-state + user-prefs<br/>action routing"]
+    ORCH["<b>Server only</b><br/>idaria-ui-orchestrator<br/><i>kind: system-function</i><br/>runs in the agent's envelope<br/>UI Skill · Haiku-class model<br/>primitive selection + composition<br/>canvas-state + user-prefs<br/>action routing"]
   end
 
   subgraph T3["Tier 3 — Content / Tools · heavy model · slow OK"]
@@ -254,15 +254,15 @@ Spec: `specs/2042-agents-as-virtual-employees/spec.md` §5.3, §5.14 (in `byte5a
 - **Every turn names its agent**: `turn.agentId` (and `canvas_refresh.agentId`); the channel carries it as `IncomingTurn.metadata.agentId`. The kernel resolves it like any routing target (enabled, not deleted, available to this user in this channel) or refuses with a typed `system` notice. It never picks another agent, and no model sits in front of it.
 - **Every message carries its speaker**: `{kind:'agent', agentId, slug, displayName, avatarUrl?}` or `{kind:'system'}`. The server stamps it from the routing decision; the client only renders it and never invents one. The pane bar shows the canvas's agent, every answer shows who it is from.
 - **`system` notices are set apart** (INV-6/7): a refused or failed turn (`turn_error` with `speaker: system`, `code`, `systemNotice`) and any text of the `system` speaker render as a notice with its own label and frame, without avatar or name of an agent, and the notice names the agent it is about. The text is rendered and localized by the server (the client announces its language in `handshake_select.locale`).
-- **Directory**: the agents a user may address here. Kernel form `GET /api/v1/agents/directory?channel=web` → `{channel, agents:[{slug, display_name, short_description, avatar_url, archetype}], default_agent:{slug}|{slug:null, notice}}`. The canvas channel forwards it as the `agents` message (the default agent as `defaultAgent`) (after the handshake to a client that declared the `agents` feature, and as the answer to `agents_get`); the client reads both the kernel's snake_case entry (with the agent's `id`, sent as `agentId`) and the channel's camelCase entry. An empty directory means: nobody is available to this user here.
+- **Directory**: the agents a user may address here. Kernel form `GET /api/v1/agents/directory?channel=web` → `{channel, agents:[{id, slug, display_name, short_description, avatar_url, blueprint}], default_agent:{slug}|{slug:null, notice}}`. The canvas channel forwards it as the `agents` message (the default agent as `defaultAgent`) (after the handshake to a client that declared the `agents` feature, and as the answer to `agents_get`); the client reads both the kernel's snake_case entry (with the agent's `id`, sent as `agentId`) and the channel's camelCase entry. An empty directory means: nobody is available to this user here.
 
 Protocol summary: [`docs/protocol/1.0.md`](docs/protocol/1.0.md) §13.
 
 ---
 
-## Tier 2 — Presentation helper of the agent (system-module plugin)
+## Tier 2 — Presentation helper of the agent (system-function plugin)
 
-Server-side. Plugin `idaria-ui-orchestrator` (the id is historical; it ships from `byte5ai/idaria-ui-support`), kind `system-module` (before: `extension`), publishes `canvasChatAgent@1`.
+Server-side. Plugin `idaria-ui-orchestrator` (the id is historical; it ships from `byte5ai/idaria-ui-support`), kind `system-function` (before: `system-module`, earlier `extension`), publishes `canvasChatAgent@1`.
 
 **It is not a decider in front of the agents.** A canvas turn names its agent (`agentId`). Tier 2 resolves that agent's envelope first, deterministically and without a model call, and only then works — inside the envelope and **in parallel** with the agent's content work (skeleton while the agent works, then the agent's data into the layout), never in series in front of it. Without an agent or for an unavailable agent the turn ends in a typed error before any model runs; no other agent answers in its place.
 
@@ -270,7 +270,7 @@ Server-side. Plugin `idaria-ui-orchestrator` (the id is historical; it ships fro
 
 ```yaml
 identity:
-  kind: system-module
+  kind: system-function
   id: idaria-ui-orchestrator   # historical id; a presentation helper of the selected agent
 provides: ["canvasChatAgent@1"]
 requires: ["chatAgent@1", "memoryStore@1", "crossChannelConversationMemory@1"]
@@ -1118,7 +1118,7 @@ The handshake is the **first message exchange** after WebSocket-open. It is serv
 
 ## SDK changes (minimal, additive against `byte5ai/idaria` main)
 
-| Change | Where | Size |
+| Change | Where (paths as of the plan, before the kernel's `middleware/` → `kernel/` rename) | Size |
 |---|---|---|
 | Add `'canvas'` value to channel manifest capabilities enum | `middleware/src/api/admin-v1.ts:136-144` + `manifestLoader.ts:409-463` | trivial |
 | Add `channel.dispatchService?: string` to channel manifest | same files | one optional field |
@@ -1280,7 +1280,7 @@ workstream.
    4. `SemanticAnswer.surface` + `ChatTurnResult.surface`
    5. Origin-metadata carry-through + new sentinel extractors
    6. `structured?` output-envelope convention + canvas-output tool capability
-   7. New `idaria-ui-orchestrator` extension plugin
+   7. New `idaria-ui-orchestrator` system-function plugin
    8. New `idaria-ui-channel` channel plugin
    9. `idaria-canvas-protocol/1.0` documentation in this repo
 5. **Separate work-stream** against `byte5ai/idaria` main: `crossChannelConversationMemory@1` capability proposal + implementation.
@@ -1289,7 +1289,7 @@ workstream.
 
 ## Critical files
 
-**idaria main repo (`byte5ai/idaria`):**
+**idaria main repo (`byte5ai/idaria`)** (historical: paths and line numbers as of the plan, before the kernel folder moved from `middleware/` to `kernel/` and `harness-orchestrator` became `harness-agent-runtime`):
 
 - `middleware/src/api/admin-v1.ts` — `'canvas'` capability, `dispatchService`, `canvas_protocol_version`, canvas-output tool capability, version-stripping
 - `middleware/src/plugins/manifestLoader.ts` — accept new manifest fields
@@ -1302,7 +1302,7 @@ workstream.
 - `middleware/packages/harness-channel-sdk/src/chatAgent.ts:250-326` — `ChatTurnResult.surface`
 - `middleware/packages/harness-orchestrator/src/orchestrator.ts:514-590, 903-919` — origin-metadata + new extractors
 - `middleware/packages/plugin-api/src/` — `structured?` envelope convention
-- new package `middleware/packages/idaria-ui-orchestrator/` — Tier-2 extension plugin
+- new package `middleware/packages/idaria-ui-orchestrator/` — Tier-2 system-function plugin
 - new package `middleware/packages/idaria-ui-channel/` — Tier-1 server-side channel plugin
 
 **This repo (`byte5ai/idaria-ui`):**
