@@ -1,13 +1,13 @@
 import type { AuthDiscovery, AuthProvider } from '../shared/ipc.js';
 
 /**
- * REST client for the kernel's auth surface (middleware `/api/v1/auth/*`,
+ * REST client for the kernel's auth surface (kernel `/api/v1/auth/*`,
  * issue #7) — native credential login instead of the embedded web window.
  * Electron-free on purpose so the node test suite exercises it directly.
  */
 
 /** ws(s)://host/idaria-ui/canvas → http(s)://host — the auth API lives on
- *  the same middleware origin as the canvas WS (NOT the web-ui port). */
+ *  the same kernel origin as the canvas WS (NOT the web-ui port). */
 export function wsToHttpOrigin(wsUrl: string): string {
   const u = new URL(wsUrl);
   u.protocol = u.protocol === 'wss:' ? 'https:' : 'http:';
@@ -120,7 +120,7 @@ export async function validateSession(
   );
   // Only a DEFINITE rejection invalidates the session: 401/403, or an auth
   // gate bouncing the cookie to a login page (3xx under redirect:'manual').
-  // A 404 means the deployment predates the /auth/me endpoint (e.g. embedded
+  // A 404 means the instance predates the /auth/me endpoint (e.g. embedded
   // kernels behind their own gate) — that says nothing about the cookie, so
   // keep it and let the WS upgrade be the authority. Same for 5xx hiccups.
   if (res.status === 401 || res.status === 403) return { valid: false };

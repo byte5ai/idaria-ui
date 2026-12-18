@@ -7,7 +7,7 @@ Five narrative traces of an idaria UI session against the architecture in [`../C
 | 1 | Data aggregation (Jira × ERP × HR) | Sentinel origin gating, referential continuity, patch composition, skeleton latency |
 | 2 | Editor (crop + blur + AI removal) | Class-A direct gestures vs. Class-B Tier-2-routed local ops, durable-effect-then-patch contract, Class-D AI work with concurrent canvas responsiveness |
 | 3 | Multi-step wizard (sales proposal) | Persistent form state across many turns, conditional branching, wizard composition idiom, external-effect actions with confirmation flow |
-| 4 | Live research with parallel note-taking | Real concurrency — user chats while background Tier-3 sub-agents stream into a second pane; mid-research plan modification |
+| 4 | Live research with parallel note-taking | Real concurrency — user chats while background Tier-3 helpers stream into a second pane; mid-research plan modification |
 | 5 | Multi-canvas day flow | Spaces-style switching between canvases with different `contextKey`s; canvas-state isolation; persistence across restarts and back-switching |
 
 ---
@@ -26,25 +26,25 @@ Five narrative traces of an idaria UI session against the architecture in [`../C
 | 4 | Channel plugin | `handshake_ack` — streaming phase active | Tier 1 Server → Tier 1 Client | — |
 | 5 | User types request | `IncomingTurn { tenantId, userId, conversationId, canvasSessionId, text: "Show me…" }` | Tier 1 Client → Tier 1 Server → Tier 2 (`canvasChatAgent@1`) | D (content-bound) |
 | 6 | Tier 2 acquires session mutex, loads canvas state + user prefs (`ui-prefs/<tenantId>/<userId>/default`) | reads from `memoryStore@1` | Tier 2 server-internal | <100ms |
-| 7 | Tier 2 decides "content-bound", delegates to `chatAgent@1` with the Jira + ERP sub-agents | Tier 3 sub-agent calls in parallel | Tier 2 → Tier 3 | D |
+| 7 | Tier 2 decides "content-bound", delegates to `chatAgent@1` with the Jira + ERP helpers | Tier 3 helper calls in parallel | Tier 2 → Tier 3 | D |
 | 8 | While Tier 3 works: Tier 2 emits initial skeleton | `surface_snapshot { producesRevision: 1, tree: { type: "container", title: "Pulling tickets and budgets…", children: [ skeleton-table ] } }` | Tier 2 → Tier 1 Client | ~500ms |
 | 9 | Host App renders the skeleton table; user can scroll/hover (all Class A) | — | Tier 1 Client local | <16ms |
-| 10 | Jira sub-agent returns first | `_pendingStructuredPayload { prose: "12 open tickets", data: { rows: [...] }, dataRefId: "jira-q1" }` | Tier 3 → Tier 2 (sentinel parse, origin-gated) | seconds |
+| 10 | Jira helper returns first | `_pendingStructuredPayload { prose: "12 open tickets", data: { rows: [...] }, dataRefId: "jira-q1" }` | Tier 3 → Tier 2 (sentinel parse, origin-gated) | seconds |
 | 11 | Tier 2 begins composing the merged table | emits `surface_data_ref_created { revision: 1, DataRef: { id: "jira-q1", signedToken, expiresAt }, schema, sizeHint }` | Tier 2 → Tier 1 Client | <100ms |
-| 12 | Tier 2 emits incremental rows as ERP sub-agent returns budgets | `surface_patch { basedOnRevision: 1, producesRevision: 2, patches: [ append-rows ] }` repeated | Tier 2 → Tier 1 Client | several seconds |
+| 12 | Tier 2 emits incremental rows as ERP helper returns budgets | `surface_patch { basedOnRevision: 1, producesRevision: 2, patches: [ append-rows ] }` repeated | Tier 2 → Tier 1 Client | several seconds |
 | 13 | Tier 2 applies the business rule (budget < 8h), emits | `surface_patch { basedOnRevision: 2, producesRevision: 3, patches: [ highlight-rows: ["anna","bernd","cara"] ] }` | Tier 2 → Tier 1 Client | <500ms |
 | 14 | Parallel `text_delta` for prose narration | "Three people are under budget: Anna, Bernd, Cara." | Tier 2 → Tier 1 Client | streamed |
 | 15 | User clicks Anna's row | Host App captures Class-A gesture, sends `IncomingTurn { canvasSessionId, action: { type: "row-click", rowId: "anna" } }` | Tier 1 Client → Tier 1 Server → Tier 2 | B (routed) |
 | 16 | Tier 2 reads canvas state, knows Anna's row is in the current tree, decides "expand inline" — emits | `surface_patch { basedOnRevision: 3, producesRevision: 4, patches: [ expand-row: anna with detail-list ] }` | Tier 2 → Tier 1 Client | <500ms |
 | 17 | User types follow-up: "okay, which of them are on vacation?" | `IncomingTurn { text: "okay, which of them are on vacation?" }` | Tier 1 Client → Tier 2 | D |
-| 18 | Tier 2 resolves "of them" against `canvas-state` (current tree includes anna/bernd/cara highlight), calls HR sub-agent through `chatAgent@1` | Tier 3 | seconds |
-| 19 | HR sub-agent returns structured vacation data | `_pendingStructuredPayload` | Tier 3 → Tier 2 | — |
+| 18 | Tier 2 resolves "of them" against `canvas-state` (current tree includes anna/bernd/cara highlight), calls HR helper through `chatAgent@1` | Tier 3 | seconds |
+| 19 | HR helper returns structured vacation data | `_pendingStructuredPayload` | Tier 3 → Tier 2 | — |
 | 20 | Tier 2 emits column-add patch | `surface_patch { basedOnRevision: 4, producesRevision: 5, patches: [ add-column: { id: "vacation", label: "Out", data: [...] } ] }` — note the previous highlight + expansion state survives | Tier 2 → Tier 1 Client | <500ms |
 
 ### Risk points exercised
 
 - **Skeleton latency** (step 8): can we hit ~500ms? Empirically verifiable in spike. Falsifies if Haiku-class is too slow for initial tree synthesis.
-- **Sentinel origin gating** (step 10): the Jira sub-agent must declare the `canvas-output` tool capability or Tier 2 rejects the structured payload. Tested by inserting an un-declared sub-agent.
+- **Sentinel origin gating** (step 10): the Jira helper must declare the `canvas-output` tool capability or Tier 2 rejects the structured payload. Tested by inserting an un-declared helper.
 - **Referential continuity** (step 17–18): "of them" must resolve against the current canvas state, not get rebuilt as a new table. Tested by inspecting the emitted patch shape — if it is `surface_snapshot`, consistency is broken.
 - **Patch composition** (step 20): adding a column must preserve highlight and expansion state. Tested visually.
 
@@ -104,10 +104,10 @@ This exercises Class A (brush stroke), Class B (Tier-2-routed crop + blur), and 
 | 5 | User types request | `IncomingTurn { text: "I need a proposal for…" }` | Tier 1 Client → Tier 2 | C |
 | 6 | Tier 2 recognises "proposal" intent, picks the wizard composition idiom from Skill | emits `surface_snapshot { producesRevision: 1, tree: { container: { children: [ tabs (steps: Customer / Use Case / Pricing / Document), form (step 1: customer fields), toolbar ({back, next}) ] } } }` | Tier 2 → Tier 1 Client | C |
 | 7 | User fills in company name "AcmeInsure", contact, branch (pre-filled: Insurance), clicks **Next** | Class-A typing local; submit-click triggers `IncomingTurn { action: { type: "wizard-next", step: 1, payload: { company, contact, branch } } }` | Tier 1 Client → Tier 2 | C |
-| 8 | Tier 2 calls CRM sub-agent to check if customer exists | structured payload returns `{ exists: false }` | Tier 2 → Tier 3 → Tier 2 | D (sub-second to seconds) |
+| 8 | Tier 2 calls CRM helper to check if customer exists | structured payload returns `{ exists: false }` | Tier 2 → Tier 3 → Tier 2 | D (sub-second to seconds) |
 | 9 | Tier 2 emits patch: step 1 done, step 2 active with branch-based template pre-fill | `surface_patch { basedOnRevision: 1, producesRevision: 2, patches: [ tabs.activeStep = 2, form (step 2): use-case template "Insurance claims" pre-selected, customer-status indicator: "new contact" ] }` | Tier 2 → Tier 1 Client | C |
 | 10 | User refines use-case description ("claims triage + automated damage assessment + escalation routing"), clicks **Next** | `IncomingTurn { action: { type: "wizard-next", step: 2, payload: {...} } }` | Tier 1 Client → Tier 2 | C |
-| 11 | Tier 2 → ERP sub-agent for pricing tables | structured payload returns pricing tiers | Tier 2 → Tier 3 → Tier 2 | D |
+| 11 | Tier 2 → ERP helper for pricing tables | structured payload returns pricing tiers | Tier 2 → Tier 3 → Tier 2 | D |
 | 12 | Tier 2 emits patch: step 3 (Pricing) active with `table` of tiers + `choice` for selection | `surface_patch { basedOnRevision: 2, producesRevision: 3, patches: [ tabs.activeStep = 3, form (step 3): pricing-table with choice ] }` | Tier 2 → Tier 1 Client | C |
 | 13 | User selects "Enterprise + 12-month evaluation", clicks **Next** | `IncomingTurn { action: { type: "wizard-next", step: 3, payload: { tier: "enterprise-eval" } } }` | Tier 1 Client → Tier 2 | C |
 | 14 | Tier 2 composes the full document from accumulated state and emits snapshot | `surface_snapshot { producesRevision: 4, tree: { container: [ tabs.activeStep = 4, container: { heading: "Proposal — AcmeInsure", text (multi-paragraph cover letter), heading: "Scope", text (use-case description), heading: "Pricing", table (tier + line items), heading: "Next Steps", list, toolbar: { Edit, Generate PDF, Send to Customer } } ] } }` | Tier 2 → Tier 1 Client | C |
@@ -136,20 +136,20 @@ This exercises Class A (brush stroke), Class B (Tier-2-routed crop + blur), and 
 
 > "I have a meeting with AcmeCorp tomorrow. Research them for me and build a structured briefing as you go."
 
-Demonstrates **real concurrency**: the user keeps interacting with the canvas while background Tier-3 sub-agents stream results into a second pane.
+Demonstrates **real concurrency**: the user keeps interacting with the canvas while background Tier-3 helpers stream results into a second pane.
 
 | Step | Actor | Event / Action | Tier | Latency class |
 |---|---|---|---|---|
 | 1–4 | Handshake | — | — | — |
 | 5 | User types request | `IncomingTurn { text: "I have a meeting with AcmeCorp tomorrow…" }` | Tier 1 Client → Tier 2 | C |
 | 6 | Tier 2 picks a 2-pane composition: left for ongoing chat, right for note-building | emits `surface_snapshot { producesRevision: 1, tree: { container: { layout: 'split', children: [ pane (chat: text-history + input), pane (notes: container with heading "AcmeCorp briefing" + skeleton list) ] } } }` | Tier 2 → Tier 1 Client | C |
-| 7 | Tier 2 plans 3 parallel sub-agent calls (web-search, CRM-lookup, news-feed), starts all three | parallel `chatAgent@1` calls to sub-agents | Tier 2 → Tier 3 | D (fan-out) |
+| 7 | Tier 2 plans 3 parallel helper calls (web-search, CRM-lookup, news-feed), starts all three | parallel `chatAgent@1` calls to helpers | Tier 2 → Tier 3 | D (fan-out) |
 | 8 | While Tier 3 is working: Tier 2 emits scaffolding patch on the notes pane | `surface_patch { basedOnRevision: 1, producesRevision: 2, patches: [ notes-pane.children += [ section "General" (skeleton list), section "News" (skeleton), section "CRM Status" (skeleton) ] ] }` | Tier 2 → Tier 1 Client | <500ms |
 | 9 | **In parallel**: user types in chat input: "actually focus on their AI strategy first" | `IncomingTurn { text: "actually focus on their AI strategy first" }` | Tier 1 Client → Tier 2 | C (or D depending on revisions) |
-| 10 | Tier 2 reads the request, modifies its plan: re-prioritises sub-agent queries, emits structural patch | `surface_patch { basedOnRevision: 2, producesRevision: 3, patches: [ insert at top of notes-pane: section "AI Strategy" (skeleton, prominent), reorder others below ] }` | Tier 2 → Tier 1 Client | <500ms |
-| 11 | Web-search sub-agent returns first batch (3 articles on AcmeCorp + AI) | `_pendingStructuredPayload { prose: "found 3 sources on AI strategy", data: { articles: [...] }, dataRefId: "ai-strategy-search" }` | Tier 3 → Tier 2 | seconds |
+| 10 | Tier 2 reads the request, modifies its plan: re-prioritises helper queries, emits structural patch | `surface_patch { basedOnRevision: 2, producesRevision: 3, patches: [ insert at top of notes-pane: section "AI Strategy" (skeleton, prominent), reorder others below ] }` | Tier 2 → Tier 1 Client | <500ms |
+| 11 | Web-search helper returns first batch (3 articles on AcmeCorp + AI) | `_pendingStructuredPayload { prose: "found 3 sources on AI strategy", data: { articles: [...] }, dataRefId: "ai-strategy-search" }` | Tier 3 → Tier 2 | seconds |
 | 12 | Tier 2 emits append patch on AI Strategy section | `surface_patch { basedOnRevision: 3, producesRevision: 4, patches: [ AI-Strategy-section.children += [text-paragraphs derived from data], dataRef-trait set ] }` | Tier 2 → Tier 1 Client | <500ms |
-| 13 | **Asynchronously**: news-feed sub-agent returns headlines | `_pendingStructuredPayload { data: { headlines: [...] } }` | Tier 3 → Tier 2 | seconds (later) |
+| 13 | **Asynchronously**: news-feed helper returns headlines | `_pendingStructuredPayload { data: { headlines: [...] } }` | Tier 3 → Tier 2 | seconds (later) |
 | 14 | Tier 2 emits append patch on News section | `surface_patch { basedOnRevision: 4, producesRevision: 5, patches: [ News-section.children = list of headlines, skeleton-trait removed ] }` | Tier 2 → Tier 1 Client | <500ms |
 | 15 | **In parallel**: CRM-lookup returns "no existing record" | `_pendingStructuredPayload` | Tier 3 → Tier 2 | — |
 | 16 | Tier 2 emits patch on CRM-Status section | `surface_patch { basedOnRevision: 5, producesRevision: 6, patches: [ CRM-section.children = text: "no record in CRM — new contact?" ] }` | Tier 2 → Tier 1 Client | <500ms |
@@ -163,11 +163,11 @@ Demonstrates **real concurrency**: the user keeps interacting with the canvas wh
 
 ### Risk points exercised
 
-- **Concurrency on the Tier-2 mutex** (steps 7–16): the per-`canvasSessionId` mutex serialises turns, but Tier-3 sub-agents return asynchronously. Tier 2 must accept each return, acquire mutex briefly, emit patch, release. Tested by injecting overlapping returns — verify all patches land with strictly increasing `treeRevision`, no lost updates.
-- **Plan modification mid-flight** (steps 9–10): the user changes focus while sub-agents are running. Tier 2 must update its plan AND modify the in-progress canvas structure without losing what's already populated. Tested by inspecting the emitted patch — if it's a `surface_snapshot`, the in-flight skeletons are lost.
+- **Concurrency on the Tier-2 mutex** (steps 7–16): the per-`canvasSessionId` mutex serialises turns, but Tier-3 helpers return asynchronously. Tier 2 must accept each return, acquire mutex briefly, emit patch, release. Tested by injecting overlapping returns — verify all patches land with strictly increasing `treeRevision`, no lost updates.
+- **Plan modification mid-flight** (steps 9–10): the user changes focus while helpers are running. Tier 2 must update its plan AND modify the in-progress canvas structure without losing what's already populated. Tested by inspecting the emitted patch — if it's a `surface_snapshot`, the in-flight skeletons are lost.
 - **Skeleton churn** (steps 8, 10): user-visible skeletons should not flicker. Tier 2 must compose patches that update structure incrementally, not redraw from scratch.
 - **`treeRevision` monotonicity with async returns**: each return increments by exactly one, even when interleaved with user actions. Tested by logging all `treeRevision` values and asserting `+1` per emit.
-- **No tier-3 re-call when not needed** (step 18): Tier 2 must reuse the earlier `dataRefId` payload to answer "how big are they in revenue" — calling Tier 3 again would be wasteful and slow. Tested by counting sub-agent calls per turn.
+- **No tier-3 re-call when not needed** (step 18): Tier 2 must reuse the earlier `dataRefId` payload to answer "how big are they in revenue" — calling Tier 3 again would be wasteful and slow. Tested by counting helper calls per turn.
 - **Selection persistence during async updates** (steps 19–20): while Tier 3 may still be streaming, the user's local selection in the Size & Revenue section must survive any patches that don't directly touch those primitives. Tested by inspecting selection trait after unrelated patches arrive.
 
 ---
@@ -192,7 +192,7 @@ Demonstrates **real concurrency**: the user keeps interacting with the canvas wh
 | 10 | Tier 2 emits the music library snapshot | `surface_snapshot { producesRevision: 8, tree: { container: { kpi (album count), grid of card-image (album covers), toolbar (sort/filter) }, style-tokens: "spacious, soft-accent" } }` | Tier 2 → Tier 1 Client | <500ms |
 | 11 | User browses, clicks on an album — Class A | local hover/click | Tier 1 Client | <16ms |
 | 12 | User types: "delete everything I haven't played in 2 years" | `IncomingTurn { text: "delete everything…" }` | Tier 1 Client → Tier 2 | D |
-| 13 | Tier 2 → music-library sub-agent (Tier 3) | structured payload returns list of stale albums (243 items, with dataRef) | Tier 2 → Tier 3 → Tier 2 | seconds |
+| 13 | Tier 2 → music-library helper (Tier 3) | structured payload returns list of stale albums (243 items, with dataRef) | Tier 2 → Tier 3 → Tier 2 | seconds |
 | 14 | Tier 2 emits patch with bulk-selection highlights + confirmation toolbar (external effect = delete) | `surface_patch { basedOnRevision: 8, producesRevision: 9, patches: [ grid: 243 cards marked with selection.selected, toolbar add: { Cancel, Delete 243 } ] }` | Tier 2 → Tier 1 Client | <500ms |
 | 15 | User clicks **Delete 243** — confirmation flow as in Walkthrough 3 step 18 → modal → confirm | (modal pattern) | Tier 1 Client → Tier 2 | D |
 | 16 | Tier 2 → Tier 3 delete, emits patch removing those cards | `surface_patch { basedOnRevision: 9, producesRevision: 10, patches: [ grid: remove 243 children, status: "243 deleted" ] }` | Tier 2 → Tier 1 Client | seconds |
@@ -223,12 +223,12 @@ Demonstrates **real concurrency**: the user keeps interacting with the canvas wh
 |---|---|
 | Three-tier latency split is real | Every walkthrough lists per-step latency class; no Class-A step round-trips the server, no Class-D step blocks the canvas |
 | Class A / B / C / D boundary discipline | Walkthrough 2 (editor) and 5 (canvas switch) make the four classes concrete and distinguishable |
-| `treeRevision` discipline | Every durable mutation produces a revisioned patch; preview-only ops never bump the revision; concurrent sub-agent returns each get exactly `+1` |
+| `treeRevision` discipline | Every durable mutation produces a revisioned patch; preview-only ops never bump the revision; concurrent helper returns each get exactly `+1` |
 | Wire-format completeness | Every step uses only events, traits, primitives defined in CONCEPT.md — no inventions |
 | Composition-idiom library is load-bearing | Walkthroughs 3 (wizard), 4 (split-pane with chat + notes), 5 (music card-grid) all rely on the Skill producing the right composition from natural-language intent |
 | Editor lane has real Tier-1 work | Walkthrough 2 makes pixel buffers, selection regions, local catalog operations concrete |
 | External-effect actions require confirmation | Walkthroughs 3 and 5 both gate Send / Delete behind modal `pane` + explicit confirmation toolbar |
-| Async sub-agent fan-out works under per-session mutex | Walkthrough 4 shows three parallel Tier-3 returns, each landing as its own incremental patch |
+| Async helper fan-out works under per-session mutex | Walkthrough 4 shows three parallel Tier-3 returns, each landing as its own incremental patch |
 | State persists across app restarts and canvas switches | Walkthrough 5 step 19 (yesterday's wizard at step 3) and step 22 (morning canvas unchanged since 08:30) |
 | `contextKey` is per-canvas, not global | Walkthrough 5 shows three different prefs profiles loaded for three different canvases in one day |
 | Forward-compatibility for shared canvases | Walkthrough 2 step 20 + Walkthrough 4 entire flow — Class-A responsiveness and per-canvasSession mutex independence are the v2 multi-cast prerequisites |

@@ -456,7 +456,7 @@ one of `"petrol" | "atelier" | "lagoon"`. Default (no value set): `"lagoon"`.
 context-aware preferences keyed by `contextKey`. Palette is one such
 preference. A user can have Lagoon as their default work palette, Petrol on
 a finance-review canvas, Atelier on a creative-draft canvas. The Tier-2
-orchestrator loads the right palette at canvas-activate time.
+presentation helper loads the right palette at canvas-activate time.
 
 **Switching mid-session.** When the palette preference changes during a
 session, Tier 2 emits a `surface_patch` that re-tints accent tokens. Tree

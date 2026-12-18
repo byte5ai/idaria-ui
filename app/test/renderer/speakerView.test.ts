@@ -16,8 +16,8 @@ import {
 const KERNEL_DIRECTORY = {
   channel: 'web',
   agents: [
-    { id: '6f1c0d52-8a3e-4c1b-9d57-2b0e4a7f1c33', slug: 'mira', display_name: 'Mira Schneider', short_description: 'Vertrieb', avatar_url: '/avatars/mira.png', archetype: 'standard' },
-    { id: '0b9a7e14-55d2-4f0a-8c36-91d4e2a7b8c5', slug: 'ben', display_name: 'Ben', short_description: null, avatar_url: null, archetype: null },
+    { id: '6f1c0d52-8a3e-4c1b-9d57-2b0e4a7f1c33', slug: 'mira', display_name: 'Mira Schneider', short_description: 'Vertrieb', avatar_url: '/avatars/mira.png', blueprint: 'standard' },
+    { id: '0b9a7e14-55d2-4f0a-8c36-91d4e2a7b8c5', slug: 'ben', display_name: 'Ben', short_description: null, avatar_url: null, blueprint: null },
   ],
   defaultAgent: { slug: 'mira' },
 };
@@ -25,7 +25,7 @@ const KERNEL_DIRECTORY = {
 describe('agentDirectoryView', () => {
   it('reads the kernel directory entries; the agent id is the agent reference', () => {
     expect(agentDirectoryView(KERNEL_DIRECTORY.agents)).toEqual([
-      { id: '6f1c0d52-8a3e-4c1b-9d57-2b0e4a7f1c33', slug: 'mira', displayName: 'Mira Schneider', avatarUrl: '/avatars/mira.png', description: 'Vertrieb', archetype: 'standard' },
+      { id: '6f1c0d52-8a3e-4c1b-9d57-2b0e4a7f1c33', slug: 'mira', displayName: 'Mira Schneider', avatarUrl: '/avatars/mira.png', description: 'Vertrieb', blueprint: 'standard' },
       { id: '0b9a7e14-55d2-4f0a-8c36-91d4e2a7b8c5', slug: 'ben', displayName: 'Ben' },
     ]);
   });

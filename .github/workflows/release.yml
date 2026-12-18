@@ -93,7 +93,7 @@ jobs:
           repository: byte5ai/idaria
           token: ${{ env.IDARIA_CONTRACT_TOKEN }}
           path: idaria
-          sparse-checkout: middleware/packages/canvas-core
+          sparse-checkout: kernel/packages/canvas-core
 
       - uses: actions/setup-node@v4
         with:

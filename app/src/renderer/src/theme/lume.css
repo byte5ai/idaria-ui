@@ -384,7 +384,7 @@ textarea.lume-input:disabled {
   font-weight: 500;
   font-size: 13px;
 }
-/* Privacy Guard — a column whose real values were masked from the LLM and
+/* Privacy Shield — a column whose real values were masked from the model and
    resolved server-side. Marked violet (deliberately distinct from the cyan
    accent) so the user sees at a glance which data never reached a model. */
 .lume-table th.lume-col-guarded {

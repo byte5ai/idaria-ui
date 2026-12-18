@@ -45,9 +45,9 @@ const candidateRoots = [
   resolve(homedir(), 'sources/idaria'),
 ].filter(Boolean);
 const idariaRepo =
-  candidateRoots.find((r) => existsSync(join(r, 'middleware/packages/canvas-core/schema'))) ??
+  candidateRoots.find((r) => existsSync(join(r, 'kernel/packages/canvas-core/schema'))) ??
   candidateRoots[0];
-const coreDir = join(idariaRepo, 'middleware/packages/canvas-core');
+const coreDir = join(idariaRepo, 'kernel/packages/canvas-core');
 const schemaSrc = join(coreDir, 'schema');
 const fixturesSrc = join(coreDir, 'fixtures');
 const schemaDest = join(repoRoot, 'docs/protocol/schema');
@@ -71,7 +71,7 @@ if (!existsSync(schemaSrc)) {
   }
   console.error(
     'sync-canvas-schema: @idaria/canvas-core not found. Tried:\n' +
-      candidateRoots.map((r) => `  - ${join(r, 'middleware/packages/canvas-core')}`).join('\n') +
+      candidateRoots.map((r) => `  - ${join(r, 'kernel/packages/canvas-core')}`).join('\n') +
       '\nClone https://github.com/byte5ai/idaria next to idaria-ui, or set IDARIA_REPO.',
   );
   process.exit(1);

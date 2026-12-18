@@ -54,7 +54,7 @@ beforeAll(async () => {
       if (req.headers.cookie === VALID_COOKIE) {
         json(200, { user: { email: 'user@example.com' }, expires_at: 2_000_000_000 });
       } else if (req.headers.cookie === 'idaria_session=legacy-404') {
-        // a deployment that predates the endpoint entirely
+        // an instance that predates the endpoint entirely
         json(404, { code: 'not_found' });
       } else if (req.headers.cookie === 'idaria_session=bounced') {
         // a global auth gate bouncing the cookie to its login page
@@ -145,7 +145,7 @@ describe('validateSession', () => {
     expect(await validateSession('http://127.0.0.1:1', VALID_COOKIE)).toBeNull();
   });
 
-  it('keeps the cookie when the deployment has no /auth/me (404 → null)', async () => {
+  it('keeps the cookie when the instance has no /auth/me (404 → null)', async () => {
     // an embedded kernel behind its own gate (e.g. the odoo-bot harness)
     // may predate the endpoint — 404 says nothing about the session;
     // clearing the vault here caused a hard login loop after every

@@ -1,6 +1,6 @@
 # idaria UI — Design Rationale
 
-> The path from "Chat is the DOS era of LLM interaction" to Lume + Lagoon +
+> The path from "Chat is the DOS era of model interaction" to Lume + Lagoon +
 > Source Serif 4. Companion to `CONCEPT.md`, `visual-spec.md` and
 > `tech-stack.md`, which all document the *what*. This document documents
 > the *why* — research findings, reference-app analysis, alternatives
@@ -31,13 +31,13 @@ whether the conclusions still hold against new evidence.
 
 ### 1.1 The categorical claim
 
-> "Chat is the DOS era of LLM interaction: powerful, but linear, text-only,
+> "Chat is the DOS era of model interaction: powerful, but linear, text-only,
 > single-stream. idaria UI is the next layer." — CONCEPT.md §"Vision"
 
 This is the load-bearing premise of the whole project. Two things follow
 from it:
 
-1. **The form factor of LLM interaction is not solved.** Despite three
+1. **The form factor of model interaction is not solved.** Despite three
    years of ChatGPT-style products, every leading agent product still ships
    the same chat-bubble surface. Some experiments exist (Anthropic's
    Artifacts, OpenAI's Canvas, Vercel's v0) but they treat *generated
@@ -45,7 +45,7 @@ from it:
    surface. None of them treat *the UI itself* as the agent's primary
    output medium.
 2. **The bottleneck for what an agent can show should be the model, not
-   the architecture.** Top-tier LLMs already know what a Norton Commander
+   the architecture.** Top-tier models already know what a Norton Commander
    layout, a Photoshop workspace or a multi-track timeline look like.
    The product surface should let them express any of those, in the
    composition the user's task wants in the moment.
@@ -610,11 +610,11 @@ to test the load-bearing assumptions.
 
 | Hypothesis | Where documented | Why it needs spike-level evidence |
 |---|---|---|
-| Haiku-class LLM can reliably emit valid primitive trees as tool-use JSON | CONCEPT.md §"Riskiest Assumptions" #1 | If false, Tier-2 LLM cost is much higher (Sonnet-class) and the latency story changes. |
+| Haiku-class model can reliably emit valid primitive trees as tool-use JSON | CONCEPT.md §"Riskiest Assumptions" #1 | If false, Tier-2 model cost is much higher (Sonnet-class) and the latency story changes. |
 | Lume material renders at 60fps in Electron + Skia under typical canvas density | `visual-spec.md` §11 question 4 | If false, multi-layer box-shadows + gradients need GPU optimisation or simplification. |
 | Local operations catalog is sufficient for editor workloads | CONCEPT.md §"Riskiest Assumptions" #3 | If false, editor lane constantly hits Tier-3, breaking the latency claim. |
 | HMAC-signed `dataRef` rotation is operationally manageable | CONCEPT.md §"Riskiest Assumptions" #5 | Standard pattern, but spike must validate rotation procedure. |
-| `crossChannelConversationMemory@1` will be delivered by idaria core in time | CONCEPT.md §"Riskiest Assumptions" #6 | Out-of-scope dependency; if it slips, ship degraded (per-channel context only). |
+| `crossChannelConversationMemory@1` will be delivered by the idaria kernel in time | CONCEPT.md §"Riskiest Assumptions" #6 | Out-of-scope dependency; if it slips, ship degraded (per-channel context only). |
 | Composition-idiom library gives era-style requests value without dynamic skinning | CONCEPT.md §"Riskiest Assumptions" #7 | Empirically falsifiable; if users reject Norton-Commander-as-layout-only, skinning becomes a v2 addition. |
 | Anthropic-adjacency in the editorial-mix typography is tolerable | This document §7.4 | Not a technical question; user-feedback question. First-user test will surface it. |
 | Lagoon-default carries marketing weight without alienating Petrol-natives | This document §6.5 | Not a technical question; first-user / sales feedback will surface it. |
@@ -627,7 +627,7 @@ where the design is tested against reality.
 
 `tech-stack.md` §"Spike plan skeleton" defines the Tier-1 spike
 (Walkthrough 1 skeleton + Walkthrough 2 editor primitives). The
-Tier-2 LLM-tree-synthesis spike is **not yet planned at the same
+Tier-2 model-tree-synthesis spike is **not yet planned at the same
 detail level** — that's the gap to close before sprint 1 starts.
 
 ---

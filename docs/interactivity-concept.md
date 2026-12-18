@@ -32,7 +32,7 @@ Lumens (workflow / defrag / map) in real LX-AST added only **interaction-surface
 items, no core-model gaps — the expected convergence: per-event payload schema
 (`lumens-spec.md` §4.1), the `dataRef` `projection` read shape (§1.1), a `lookup`
 associative-read helper (§2.3), and effect `debounceMs`/`coalesceKey` (§6.4). All
-five reference Lumens now trace end-to-end; the only standing risk is LLM
+five reference Lumens now trace end-to-end; the only standing risk is model
 emit-valid-LX reliability, measurable on a built L1 interpreter, not on paper.
 Version 0.9 — **acceptance-gate trace.** Hand-authoring the **full** arcade +
 ordering reference Lumens in real LX-AST (`docs/protocol/lumen-walkthroughs.md`)
@@ -101,7 +101,7 @@ Version 0.4 — adds §8 "Lumen lifecycle & reuse — author once, then instanti
 Author once (`surface_snapshot`), persist in canvas-state, edit by **targeted
 `surface_patch`** (not regeneration, not string-replace); a **preset library**
 (first-party / tenant / user / canvas scopes, content-addressed, versioned,
-parameterised) so reuse is **instantiate-without-an-LLM**; a **two-speed**
+parameterised) so reuse is **instantiate-without-a-model**; a **two-speed**
 model (rare cold authoring vs. constant warm reuse); **resolve-then-generate**
 lookup before any build; **fork+patch** with lineage for variations; a
 behaviour-idiom library so even cold builds assemble vetted fragments.
@@ -115,7 +115,7 @@ hit-targets, host gesture arbitration, no hover dependency, input-modality
 handshake) for kiosk/iPad. **Assets** §6.1 — transport + **content-addressed,
 never-stale caching** (`id = kind-sha256(content)`, cache-busting by
 construction, HMAC-signed fetch, explicit invalidation). **Generated material**
-§6.2 — images/sounds/voice come from **idaria-core LLM connectors** (Tier 3),
+§6.2 — images/sounds/voice come from **idaria kernel model plugins** (Tier 3),
 the Lumen only requests (`generateAsset`) and renders; nothing generated on the
 client.
 Version 0.2 — adds §5 "Render cadence, motion & the thin-client / kiosk
@@ -135,7 +135,7 @@ to save as a preset *because* it is data, not code.
 
 ## 0. The problem with the two existing answers
 
-There are two ways the industry currently lets an LLM produce "an
+There are two ways the industry currently lets a model produce "an
 interactive thing", and both are wrong for idaria:
 
 | Approach | What it does | Why it fails for us |
@@ -539,7 +539,7 @@ in the Lumen, effect-classified, and brokered by Tier 2. Default deny.
 | `tiles(provider, z/x/y)` | `internal` | Tier 2/3 fetches from a **provider-allowlisted** endpoint, returns sprite `DataRef`s | OpenStreetMap / Mapbox map tiles |
 | `fetch(declaredEndpoint)` | `internal` / `external-effect` | Tier 3 tool call against an **allowlisted, agent-approved** endpoint only | a live feed into a visualisation |
 | `clipboard(text)` | `external-effect` | confirmation-modal gate | "copy result" |
-| `generateAsset(spec)` | `internal` / `external-effect` | Tier 2 → **idaria-core LLM connectors** (Tier 3); returns a `DataRef` | generate an image / sound / TTS voice line for the scene |
+| `generateAsset(spec)` | `internal` / `external-effect` | Tier 2 → **idaria kernel model plugins** (Tier 3); returns a `DataRef` | generate an image / sound / TTS voice line for the scene |
 | `share(lumen)` / `savePreset(lumen)` | `external-effect` | §7 | share a game with a colleague; save as a gallery preset |
 
 Mechanics: a capability call from the running Lumen is *not* a direct call. It
@@ -575,7 +575,7 @@ reference. The client cache is keyed by that hash, so a cache hit is a
 
 **Transport path (host → UI client):**
 
-1. **Origin.** A Tier-3 tool or an idaria-core LLM connector (see §6.2)
+1. **Origin.** A Tier-3 tool or an idaria kernel model plugin (see §6.2)
    produces the binary and returns a `DataRef {id, signedToken, expiresAt}` —
    the binary itself stays server-side until fetched.
 2. **Announce.** Tier 2 emits `surface_data_ref_created {DataRef, schema,
@@ -598,10 +598,10 @@ Large client-authored buffers (a `canvas-region` the user painted) are
 content-hashed **locally** and only uploaded if a Tier-3 op needs them — the
 same content-addressing in the other direction.
 
-### 6.2 Generated material comes from idaria-core, not from the Lumen
+### 6.2 Generated material comes from the idaria kernel, not from the Lumen
 
 Generative assets — images, sounds, music, **synthesised voice** — are
-produced by the **LLM connectors wired into the idaria host (idaria-core)**,
+produced by the **model plugins wired into the idaria host (the idaria kernel)**,
 **never** by the Lumen or the Tier-1 client. The UI side only *supports* them:
 it **requests** via the `generateAsset` capability and **renders** the
 returned `DataRef`. The division of labour:
@@ -609,11 +609,11 @@ returned `DataRef`. The division of labour:
 | Layer | Role in asset generation |
 |---|---|
 | **Lumen / Tier 1** | declares the need (`generateAsset(spec)`), renders the resulting `sprite`/`media`, runs declarative motion (Ken-Burns, etc.) on it. Generates **nothing**. |
-| **Tier 2** | validates the capability grant, shapes the request, brokers it to the right connector, caches the returned `DataRef`, patches it into the scene. |
-| **Tier 3 / idaria-core connectors** | the actual image/audio/voice model. Owns the generation, the model choice, the cost, the rate limits. Returns a content-addressed `DataRef`. |
+| **Tier 2** | validates the capability grant, shapes the request, brokers it to the right model plugin, caches the returned `DataRef`, patches it into the scene. |
+| **Tier 3 / idaria kernel model plugins** | the actual image/audio/voice model. Owns the generation, the model choice, the cost, the rate limits. Returns a content-addressed `DataRef`. |
 
 This keeps the security model intact (no model keys or generation logic on the
-client), keeps the protocol model-agnostic (swap connectors without touching
+client), keeps the protocol model-agnostic (swap model plugins without touching
 the Lumen), and means generated material flows through the **exact same
 content-addressed, never-stale cache** as any other asset (§6.1). A
 regenerated image is simply a **new `id`** — the scene updates, the old bytes
@@ -694,13 +694,13 @@ it:
 
 > "Instantiate the game" → Tier 2 resolves the intent to the `arcade@2` preset,
 > binds its parameters (board size, palette, data), and renders it.
-> **Near-zero LLM, sub-second, byte-identical every time.**
+> **Near-zero model, sub-second, byte-identical every time.**
 
 Library scopes, outermost to innermost (first match wins, like CSS cascade):
 
 | Scope | Namespace | Holds |
 |---|---|---|
-| **First-party** | shipped with the orchestrator | curated, audited Lumens (an arcade game, map, defrag-viz, standup board) |
+| **First-party** | shipped with `idaria-ui-orchestrator` | curated, audited Lumens (an arcade game, map, defrag-viz, standup board) |
 | **Tenant / org** | `lumen-presets/<tenant>/shared/**` | the organisation's vetted library |
 | **User** | `lumen-presets/<tenant>/<user>/**` | "my defrag-style project viewer" |
 | **Canvas-local** | canvas-state | the instance currently on screen |
@@ -731,7 +731,7 @@ rule in `CONCEPT.md` §"Per-canvas data cache":
 
 ```
 intent ──▶ library lookup (semantic + capability match across scopes)
-            ├─ exact hit      ──▶ instantiate preset           (no LLM)
+            ├─ exact hit      ──▶ instantiate preset           (no model)
             ├─ near hit        ──▶ fork preset + targeted patch  (fast model)
             └─ miss            ──▶ cold-author + offer to save   (strong model)
 ```
@@ -770,7 +770,7 @@ authoring.
 |---|---|---|
 | Persistence | per-conversation | cross-session canvas-state + **cross-user preset library** |
 | Edit mechanism | string `update` / `rewrite` on source | **structural patch on a validated tree by stable id** (no drift) |
-| Reuse | copy text into a new chat | **named, versioned, parameterised preset** — instantiate without an LLM |
+| Reuse | copy text into a new chat | **named, versioned, parameterised preset** — instantiate without a model |
 | Consistency | re-generation can drift | content-addressed + deterministic ⇒ byte-identical |
 | Sharing | share the code | share a **vetted, capability-manifested** preset (§7) |
 | Variation | re-prompt | **fork + patch** with tracked lineage |
@@ -891,8 +891,8 @@ authority split, and security surface. No wire-grammar rewrite.
 | **Tree content** | add the `behavior`/`lumen` section (state/transitions/view/events/capabilities) — validated by an **extended whitelist parser** (schema + LX-AST validator) |
 | **Composition / interaction** (§9.1) | declarative **`ports`** (typed inputs/outputs) + **`expose`** (published read-only interface) on primitives & Lumens + **`wires`** (`from`→`to` by `TargetRef`) at container/canvas level; Tier-1-resolved by stable id, whitelist-validated; shared `viewState.selection` read only via a published `expose` field (ambient-by-declaration). No new transport |
 | **Tier-1 client** | new **Lumen runtime**: deterministic LX evaluator, gas + frame ceiling, scene rasteriser, event dispatch, seeded `random`/clock. All Class-A; the frame loop never touches the server |
-| **Tier-2 orchestrator** | composes/patches Lumens; **brokers capability calls**; grants/scopes capability manifests; persists Lumen state & presets; manages share/ownership |
-| **Lifecycle / reuse** (§8) | **resolve-then-generate**: library lookup before any build (same shape as the existing pre-Tier-3 data-cache check); preset **instantiate** (no LLM) / **fork+patch** (fast model) / **cold-author** (strong model); content-addressed, versioned, parameterised presets; behaviour-idiom library in the UI Skill |
+| **Tier-2 presentation helper** | composes/patches Lumens; **brokers capability calls**; grants/scopes capability manifests; persists Lumen state & presets; manages share/ownership |
+| **Lifecycle / reuse** (§8) | **resolve-then-generate**: library lookup before any build (same shape as the existing pre-Tier-3 data-cache check); preset **instantiate** (no model) / **fork+patch** (fast model) / **cold-author** (strong model); content-addressed, versioned, parameterised presets; behaviour-idiom library in the UI Skill |
 | **Tier-3** | reached only via brokered capabilities (`tiles`, `fetch`, `writeData`, AI ops) — unchanged interface |
 | **Transport** | Lumen rides existing `surface_snapshot`/`surface_patch`; capability calls reuse the effect-classified action path + `surface_action_result`/patch; **one** new optional event family `surface_capability_*` if streaming results need it |
 | **Security** | extend whitelist parser to LX-AST + scene + capability manifest; reuse HMAC scoping for capability tokens; reuse `local`/`internal`/`external-effect` + confirmation modal |
@@ -949,7 +949,7 @@ dangerous one, open the useful one.**
    non-deterministic at the *data* edge; confirm that seeding the *compute*
    while treating capability results as external inputs keeps replay coherent
    (replay re-feeds recorded capability results, like a recorded test).
-6. **LLM reliability emitting LX.** Can a fast (Haiku-class) model emit valid
+6. **Model reliability emitting LX.** Can a fast (Haiku-class) model emit valid
    LX ASTs reliably, or is Lumen generation a Sonnet/Opus job? Mirrors
    Riskiest-Assumption #1 in `CONCEPT.md`. Likely: generation on a stronger
    model, in-session tweaks cheaper.

@@ -3,7 +3,7 @@ import type { DiscoveredHost } from '../shared/ipc.js';
 /**
  * LAN discovery — client browser half (#293, Scenario A).
  *
- * Browses the `_idaria._tcp` services the middleware advertises and normalises
+ * Browses the `_idaria._tcp` services the kernel advertises and normalises
  * each into a {@link DiscoveredHost}. The renderer shows them in a picker; on
  * click the address flows through the same HTTP discovery as a typed host, so
  * this module only has to find hosts — not resolve descriptors.

@@ -36,7 +36,7 @@ export interface AgentDirectoryEntry {
   displayName: string;
   avatarUrl?: string;
   description?: string;
-  archetype?: string;
+  blueprint?: string;
 }
 
 /** An agent as it arrives on the wire. The canvas channel sends the camelCase
@@ -53,7 +53,7 @@ export interface AgentDirectoryEntryWire {
   avatar_url?: string | null;
   description?: string | null;
   short_description?: string | null;
-  archetype?: string | null;
+  blueprint?: string | null;
 }
 
 /** What an unaddressed message reaches here: the default agent, or none (the
@@ -207,7 +207,7 @@ export interface CanvasListMsg {
 
 export type NotificationSeverity = 'info' | 'success' | 'warning' | 'error';
 
-/** server → client: a user-facing notification (middleware NotificationRouter
+/** server → client: a user-facing notification (kernel NotificationRouter
  *  fan-out). Structured and server-authoritative. Severity maps to a FIXED
  *  UI element: info/success → toast (auto-dismiss), warning/error → banner
  *  (persists until dismissed); everything lands in the bell history. */
